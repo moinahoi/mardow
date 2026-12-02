@@ -46,11 +46,22 @@ pub struct Note {
     pub board: bool,
     /// Shows the summary of its checkboxes above the text.
     pub todos: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reminder: Option<Reminder>,
     /// When the note was archived (ms); archived notes are listed in `Tree::archive` only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub archived: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snippet: Option<String>,
+}
+
+/// A note's reminder; the app fires it when `at` (ms) has passed and moves `at` on for repeating ones.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Reminder {
+    pub at: f64,
+    /// "" (once), "daily", "weekdays" or "weekly".
+    #[serde(default)]
+    pub repeat: String,
 }
 
 /// The text after a leading `---` frontmatter block, and whether that block marks a board.
@@ -99,6 +110,8 @@ struct Meta {
     /// Archived notes: path -> archive time (ms).
     #[serde(default)]
     archived: std::collections::BTreeMap<String, f64>,
+    #[serde(default)]
+    reminders: std::collections::BTreeMap<String, Reminder>,
     #[serde(flatten)]
     rest: serde_json::Map<String, serde_json::Value>, // keep fields we don't know
 }
@@ -194,16 +207,20 @@ fn update_paths(vault: &Path, f: impl Fn(&mut Vec<String>)) -> Result<()> {
         f(&mut m.important);
         f(&mut m.todos);
         f(&mut m.order);
-        // The archive map is keyed by path: run each key through `f` on its own (dropped = removed).
-        m.archived = std::mem::take(&mut m.archived)
-            .into_iter()
-            .filter_map(|(k, at)| {
-                let mut one = vec![k];
-                f(&mut one);
-                one.pop().map(|k| (k, at))
-            })
-            .collect();
+        m.archived = rekey(std::mem::take(&mut m.archived), &f);
+        m.reminders = rekey(std::mem::take(&mut m.reminders), &f);
     })
+}
+
+/// Maps keyed by path: runs each key through `f` on its own (dropped = removed).
+fn rekey<V>(map: std::collections::BTreeMap<String, V>, f: &impl Fn(&mut Vec<String>)) -> std::collections::BTreeMap<String, V> {
+    map.into_iter()
+        .filter_map(|(k, v)| {
+            let mut one = vec![k];
+            f(&mut one);
+            one.pop().map(|k| (k, v))
+        })
+        .collect()
 }
 
 fn replace_path(list: &mut [String], from: &str, to: &str) {
@@ -232,6 +249,7 @@ fn list_notes(vault: &Path, folder: &str, flags: &Meta) -> Result<Vec<Note>> {
             todos: flags.todos.contains(&rel),
             board: is_board(&entry.path()),
             archived: flags.archived.get(&rel).copied(),
+            reminder: flags.reminders.get(&rel).cloned(),
             title: name[..name.len() - 3].to_string(),
             path: rel,
             mtime,
@@ -339,6 +357,22 @@ pub fn set_pinned(vault: &Path, rel: &str, on: bool) -> Result<()> {
 
 pub fn set_important(vault: &Path, rel: &str, on: bool) -> Result<()> {
     set_flag(vault, rel, on, |m| &mut m.important)
+}
+
+/// Sets or (None) removes a note's reminder.
+pub fn set_reminder(vault: &Path, rel: &str, reminder: Option<Reminder>) -> Result<()> {
+    resolve_note(vault, rel)?;
+    if let Some(r) = &reminder {
+        if !r.at.is_finite() || !["", "daily", "weekdays", "weekly"].contains(&r.repeat.as_str()) {
+            return Err(bad("invalid reminder"));
+        }
+    }
+    update_meta(vault, |m| {
+        match reminder {
+            Some(r) => m.reminders.insert(rel.to_string(), r),
+            None => m.reminders.remove(rel),
+        };
+    })
 }
 
 pub fn set_todos(vault: &Path, rel: &str, on: bool) -> Result<()> {
@@ -520,6 +554,9 @@ mod tests {
         write_note(&vault, &a, "# Hallo\n\nEine Notiz über Kaffee.").unwrap();
         set_pinned(&vault, &a, true).unwrap();
         set_todos(&vault, &a, true).unwrap();
+        let daily = Reminder { at: 1.0, repeat: "daily".into() };
+        set_reminder(&vault, &a, Some(daily.clone())).unwrap();
+        assert!(set_reminder(&vault, &a, Some(Reminder { at: 1.0, repeat: "hourly".into() })).is_err());
 
         let renamed = rename_note(&vault, &a, "Mein: Projekt").unwrap();
         assert_eq!(renamed, "Ideen/Mein- Projekt.md");
@@ -538,6 +575,9 @@ mod tests {
         let pinned = t.folders[0].notes.iter().find(|n| n.pinned).unwrap();
         assert_eq!(pinned.path, format!("{new_folder}/mein- projekt.md"));
         assert!(pinned.todos, "the TODO summary setting follows renames");
+        assert_eq!(pinned.reminder, Some(daily), "so does the reminder");
+        set_reminder(&vault, &pinned.path, None).unwrap();
+        assert!(tree(&vault).unwrap().folders[0].notes.iter().all(|n| n.reminder.is_none()));
 
         let hits = search(&vault, "KAFFEE").unwrap();
         assert_eq!(hits.len(), 1);

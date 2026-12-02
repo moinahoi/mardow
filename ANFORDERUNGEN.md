@@ -14,7 +14,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ erledigt (Commit)
 | 8 | Inline-Board per /-Befehl | ✅ | `/Board`; Code-Block ```` ```board ```` (Spalten `##`, Karten `-`), interaktiv per Vorschau, Edit-Schalter zeigt den Text |
 | 9 | TODO-Übersicht oben in der Notiz, pro Notiz einschaltbar | ✅ | Notiz-Menü „TODO-Übersicht anzeigen“; Box über dem Text, abhaken/springen per Klick; Einstellung in `.mardow.json` (`todos`) |
 | 10 | Globale TODO-Box auf Home-Dashboard | ✅ | „Home“ oben in der Sidebar; alle offenen Checkboxen aller Notizen (ohne Archiv, ohne Code-Blöcke), nach Notiz gruppiert, dort abhakbar |
-| 11 | Notifications: Reminder pro Notiz (Datum/Zeit, wiederkehrend), System-Benachrichtigung | ⬜ | |
+| 11 | Notifications: Reminder pro Notiz (Datum/Zeit, wiederkehrend), System-Benachrichtigung | ✅ | Notiz-Menü „Erinnerung …“: Datum/Zeit + einmalig/täglich/werktags/wöchentlich; Glocke in Sidebar + Infozeile; macOS-Mitteilung über tauri-plugin-notification (+ Hinweis im Fenster); verpasste feuern beim nächsten Start einmal |
 | 12 | Neues App-Icon: kräftigere Linien, moderner, edgier | ⬜ | |
 
 Abschluss: finales Review aller Anforderungen, dann Push. ⬜

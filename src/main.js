@@ -21,6 +21,7 @@ import { createBoardView } from './boardview.js';
 import { createCodeView } from './codeview.js';
 import { TYPES, currentType, selectBlock, turnInto } from './turninto.js';
 import { plainText, listStart } from './plaintext.js';
+import { nextAt, localInput } from './reminders.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -41,6 +42,7 @@ const icon = {
   inbox: '<svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4Z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   archive: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>',
   board: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
@@ -78,7 +80,7 @@ async function api(method, url, body) {
 }
 
 function toast(err) {
-  console.error(err);
+  if (err instanceof Error) console.error(err);
   const el = $('#toast');
   el.textContent = err.message ?? String(err);
   el.hidden = false;
@@ -691,6 +693,7 @@ async function loadTree() {
   state.tree = await api('GET', '/api/tree');
   renderList();
   renderInfo();
+  checkReminders();
 }
 
 // "Erstellt heute, 11:52 · Bearbeitet gestern, 18:03" under the title; full date on hover.
@@ -710,7 +713,64 @@ function renderInfo() {
   const n = allNotes().find((x) => x.path === state.current);
   const full = (ms) => new Date(ms).toLocaleString(langOf(), { dateStyle: 'full', timeStyle: 'medium' });
   const part = (label, ms) => `<span title="${esc(full(ms))}">${esc(label)} ${esc(when(ms))}</span>`;
-  $('#note-info').innerHTML = n ? `${part(t.created, n.created)}<span class="dot">·</span>${part(t.edited, n.mtime)}` : '';
+  const bell = n?.reminder ? `<span class="dot">·</span><button class="reminder-chip" data-action="reminder-menu" data-path="${esc(n.path)}" title="${esc(t.reminder)}">${icon.bell}${esc(reminderLabel(n.reminder))}</button>` : '';
+  $('#note-info').innerHTML = n ? `${part(t.created, n.created)}<span class="dot">·</span>${part(t.edited, n.mtime)}${bell}` : '';
+}
+
+// ---------- Reminders: per note, checked every 30 s while the app runs; shown as system notifications ----------
+const repeats = () => [['', t.once], ['daily', t.daily], ['weekdays', t.weekdays], ['weekly', t.weekly]];
+const reminderLabel = (r) => `${when(r.at)}${r.repeat ? ` · ${repeats().find(([v]) => v === r.repeat)?.[1] ?? ''}` : ''}`;
+
+function reminderMenu(anchor, path) {
+  const r = allNotes().find((n) => n.path === path)?.reminder;
+  const tomorrow9 = new Date();
+  tomorrow9.setDate(tomorrow9.getDate() + 1);
+  tomorrow9.setHours(9, 0, 0, 0);
+  openMenu(anchor, `<form class="reminder-form" data-path="${esc(path)}">
+    <div class="menu-label">${icon.bell}${esc(t.reminder)}</div>
+    <input type="datetime-local" name="at" required value="${localInput(r?.at ?? tomorrow9.getTime())}" />
+    <select name="repeat">${repeats().map(([v, l]) => `<option value="${v}" ${v === (r?.repeat ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <div class="reminder-actions">
+      ${r ? `<button type="button" class="btn" data-action="reminder-remove" data-path="${esc(path)}">${esc(t.remove)}</button>` : ''}
+      <button class="btn accent">${esc(t.save)}</button>
+    </div>
+  </form>`);
+}
+
+$('#menu').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const at = new Date(form.at.value).getTime();
+  closeMenu();
+  window.Notification?.requestPermission?.(); // a user gesture, so the browser may ask now
+  try {
+    await api('POST', '/api/note/reminder', { path: form.dataset.path, reminder: { at, repeat: form.repeat.value } });
+    await loadTree();
+  } catch (err) { toast(err); }
+});
+
+const firing = new Set(); // paths whose reminder is being fired and moved on
+function checkReminders() {
+  const now = Date.now();
+  for (const n of allNotes()) {
+    const r = n.reminder;
+    if (!r || r.at > now || firing.has(n.path)) continue;
+    firing.add(n.path);
+    showReminder(n);
+    const at = nextAt(r.at, r.repeat, now);
+    api('POST', '/api/note/reminder', { path: n.path, reminder: at ? { ...r, at } : null })
+      .then(loadTree).catch(toast).finally(() => firing.delete(n.path));
+  }
+}
+setInterval(checkReminders, 30e3);
+
+function showReminder(n) {
+  const open = () => { window.focus(); openNote(n.path).catch(toast); };
+  if (window.Notification?.permission === 'granted') {
+    const note = new Notification(n.title, { body: t.reminderBody });
+    note.onclick = open;
+  }
+  toast({ message: `🔔 ${n.title}` }); // also in the window, e.g. when notifications are off
 }
 
 // Pinned notes stay on top in every order. "manual" follows the dragged order; new notes come first there.
@@ -727,7 +787,7 @@ function sorted(notes) {
 
 function noteRow(n, snippet) {
   return `<div class="note ${n.path === state.current ? 'active' : ''} ${n.important ? 'important' : ''}" data-action="open" data-path="${esc(n.path)}" draggable="${!snippet && !state.query && !n.archived}">
-    <span class="note-title">${n.pinned ? `<i class="pin">${icon.pin}</i>` : ''}${n.board ? `<i class="kind">${icon.board}</i>` : ''}${esc(n.title)}</span>
+    <span class="note-title">${n.pinned ? `<i class="pin">${icon.pin}</i>` : ''}${n.board ? `<i class="kind">${icon.board}</i>` : ''}${esc(n.title)}${n.reminder ? `<i class="bell" title="${esc(reminderLabel(n.reminder))}">${icon.bell}</i>` : ''}</span>
     ${snippet ? `<span class="snippet">${esc(snippet)}</span>` : ''}
     <button class="icon small" data-action="note-menu" data-path="${esc(n.path)}">${icon.more}</button>
   </div>`;
@@ -851,6 +911,7 @@ function noteMenu(anchor, path) {
   const note = allNotes().find((n) => n.path === path);
   openMenu(anchor, item('pin', note?.pinned ? t.unpin : t.pin, data) + item('important', note?.important ? t.unmarkImportant : t.markImportant, data)
     + (note?.board ? '' : item('todos', note?.todos ? t.hideTodos : t.showTodos, data))
+    + item('reminder-menu', note?.reminder ? t.editReminder : t.setReminder, data)
     + item('archive', t.archiveNote, data) + '<hr>' + item('delete-note', t.delete, data, 'danger'));
 }
 
@@ -981,6 +1042,12 @@ const actions = {
   important: async (el) => {
     const note = allNotes().find((n) => n.path === el.dataset.path);
     await api('POST', '/api/note/important', { path: el.dataset.path, important: !note?.important });
+    await loadTree();
+  },
+  // From the note menu (now closed) the form opens at the note's row in the sidebar.
+  'reminder-menu': (el) => reminderMenu(el.closest('#menu') ? $(`#list .note[data-path="${CSS.escape(el.dataset.path)}"]`) ?? $('#note-info') : el, el.dataset.path),
+  'reminder-remove': async (el) => {
+    await api('POST', '/api/note/reminder', { path: el.dataset.path, reminder: null });
     await loadTree();
   },
   home: async () => { await flush(); await closeNote(); },

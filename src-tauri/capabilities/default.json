@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "Lets the locally served UI drag the window (data-tauri-drag-region; double-click zooms it) and match the window theme to the app setting.",
+  "description": "Lets the locally served UI drag the window (data-tauri-drag-region; double-click zooms it) match the window theme to the app setting and show reminders as system notifications.",
   "windows": [
     "main"
   ],
@@ -12,6 +12,7 @@
   "permissions": [
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize",
-    "core:window:allow-set-theme"
+    "core:window:allow-set-theme",
+    "notification:default"
   ]
 }

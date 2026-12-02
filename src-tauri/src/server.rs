@@ -217,6 +217,7 @@ struct Body {
     archived: bool,
     days: f64,
     line: usize,
+    reminder: Option<vault::Reminder>,
     order: Vec<String>,
 }
 
@@ -386,6 +387,11 @@ async fn important_note(State(s): St, Json(b): Json<Body>) -> R {
     ok()
 }
 
+async fn reminder_note(State(s): St, Json(b): Json<Body>) -> R {
+    vault::set_reminder(&s.vault()?, &b.path, b.reminder)?;
+    ok()
+}
+
 async fn todos_note(State(s): St, Json(b): Json<Body>) -> R {
     vault::set_todos(&s.vault()?, &b.path, b.todos)?;
     ok()
@@ -545,6 +551,7 @@ pub async fn serve(
         .route("/api/note/important", post(important_note))
         .route("/api/note/archive", post(archive_note))
         .route("/api/note/todos", post(todos_note))
+        .route("/api/note/reminder", post(reminder_note))
         .route("/api/archive/purge", post(purge_archive))
         .route("/api/note/move", post(move_note))
         .route("/api/order", post(set_order))
