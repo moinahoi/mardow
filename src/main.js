@@ -3,6 +3,7 @@ import { $prose, $inputRule } from '@milkdown/kit/utils';
 import { remarkStringifyOptionsCtx, editorViewOptionsCtx, editorViewCtx } from '@milkdown/kit/core';
 import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { Plugin, PluginKey, TextSelection, AllSelection } from '@milkdown/kit/prose/state';
+import { liftListItem } from '@milkdown/kit/prose/schema-list';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '@fontsource/geist/latin-700.css'; // bundled for the sidebar's "Hello!" only
@@ -292,6 +293,17 @@ const uncheckNewItem = $prose(() => new Plugin({
   },
 }));
 
+// Backspace at the start of a list item outdents it (Notion-like): a top-level checkbox or bullet becomes plain text.
+// ProseMirror's default joined the line into the item above as an indented paragraph.
+function backspaceOutdents(view, e) {
+  if (e.key !== 'Backspace' || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return false;
+  const { $from, empty } = view.state.selection;
+  if (!empty || $from.parentOffset || $from.depth < 2) return false;
+  const item = $from.node(-1);
+  if (item.type.name !== 'list_item' || $from.index(-1) !== 0) return false;
+  return liftListItem(item.type)(view.state, view.dispatch);
+}
+
 // The handle sits at the text's left edge for every block, also for indented list items.
 let handleBlock = null; // block the handle currently belongs to, for "turn into"
 function handleAtLeftEdge({ active, editorDom }) {
@@ -362,6 +374,7 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
   // Plain-text clipboard without Markdown syntax. A view prop, because those win over Milkdown's clipboard plugin.
   c.editor.config((ctx) => ctx.update(editorViewOptionsCtx, (o) => ({
     ...o,
+    handleKeyDown: (view, e) => backspaceOutdents(view, e),
     clipboardTextSerializer: (slice, view) => {
       const { $from, $to, from, to } = view.state.selection;
       if ($from.sameParent($to) && $from.parent.isTextblock) return view.state.doc.textBetween(from, to, '\n', '\n'); // within one line: just the text
