@@ -67,7 +67,7 @@ const strings = {
     lists: 'Listen', bulletList: 'Aufzählung', orderedList: 'Nummerierte Liste', taskList: 'Checkliste',
     advanced: 'Erweitert', codeBlock: 'Code', table: 'Tabelle',
     // Boards
-    newBoard: 'Neues Board', colTodo: 'Offen', colDoing: 'In Arbeit', colDone: 'Erledigt',
+    newBoard: 'Neues Board', inlineBoard: 'Board', colTodo: 'Offen', colDoing: 'In Arbeit', colDone: 'Erledigt',
     addCard: 'Karte hinzufügen', addColumn: 'Spalte hinzufügen', cardTitle: 'Titel der Karte …', columnTitle: 'Name der Spalte …',
     details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen',
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
@@ -138,7 +138,7 @@ const strings = {
     text: 'Text', heading: (n) => `Heading ${n}`, quote: 'Quote', divider: 'Divider', callout: 'Callout',
     lists: 'Lists', bulletList: 'Bullet list', orderedList: 'Numbered list', taskList: 'Checklist',
     advanced: 'Advanced', codeBlock: 'Code', table: 'Table',
-    newBoard: 'New board', colTodo: 'To do', colDoing: 'Doing', colDone: 'Done',
+    newBoard: 'New board', inlineBoard: 'Board', colTodo: 'To do', colDoing: 'Doing', colDone: 'Done',
     addCard: 'Add a card', addColumn: 'Add a column', cardTitle: 'Card title…', columnTitle: 'Column name…',
     details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card',
     deleteColumn: 'Delete column', deleteColumnConfirm: (n, c) => `Delete column “${n}” with ${c} ${c === 1 ? 'card' : 'cards'}?`, more: 'More',

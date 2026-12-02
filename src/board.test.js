@@ -1,6 +1,6 @@
 // node src/board.test.js — round-trip check for the board file format.
 import assert from 'node:assert/strict';
-import { isBoard, parseBoard, serializeBoard, newBoard, progress } from './board.js';
+import { isBoard, parseBoard, serializeBoard, newBoard, progress, boardBody } from './board.js';
 
 const md = `---
 mardow: board
@@ -44,4 +44,8 @@ assert.deepEqual(moved.columns[2].cards.map((c) => c.title), ['Logo entwerfen', 
 assert.equal(moved.columns[2].cards[0].details, b.columns[2].cards[0].details);
 
 assert.deepEqual(parseBoard(newBoard(['A', 'B'])).columns.map((c) => c.title), ['A', 'B']);
+// Inline boards keep the body only; it parses back to the same columns.
+const body = boardBody(newBoard(['A', 'B']));
+assert.equal(body, '## A\n\n## B');
+assert.deepEqual(parseBoard(body).columns.map((c) => c.title), ['A', 'B']);
 console.log('board.test.js ok');

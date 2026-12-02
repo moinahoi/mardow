@@ -15,7 +15,7 @@ import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language'
 import { dict, defaultLang } from './i18n.js';
 import { renderSettings } from './settings.js';
 import { findUrls, openable } from './links.js';
-import { newBoard, isBoard } from './board.js';
+import { newBoard, isBoard, boardBody } from './board.js';
 import { slashIcons as si, toolbarIcons, listIcons, tableIcons, linkTooltipIcons, codeIcons } from './icons.js';
 import { createBoardView } from './boardview.js';
 import { createCodeView } from './codeview.js';
@@ -331,6 +331,53 @@ function insertCallout(ctx) {
   view.dispatch(view.state.tr.insertText('💡 '));
 }
 
+// Inline board: a ```board code block (same Markdown as a board note, without frontmatter), shown through
+// Crepe's code preview as a live board. The preview HTML is sanitized, so it is only a placeholder that the
+// board view mounts into; changes are written back into the code block's text.
+// A board's own write must return the same placeholder string, or the preview would remount it mid-edit.
+const emittedBoards = new Map(); // text a board just wrote -> its placeholder
+let boardSeq = 0;
+const boardPlaceholder = (v) => `<div class="board inline-board" data-v="${v}"></div>`;
+function renderBoardPreview(language, content) {
+  if (language !== 'board') return null;
+  queueMicrotask(mountInlineBoards);
+  return emittedBoards.get(content) ?? boardPlaceholder(++boardSeq);
+}
+function codeBlockOf(el) {
+  const view = [...plusViews].find((v) => v.dom.contains(el));
+  let found = null;
+  view?.state.doc.descendants((node, pos) => {
+    if (found) return false;
+    if (node.type.name === 'code_block' && view.nodeDOM(pos)?.contains(el)) found = { view, node, pos };
+  });
+  return found;
+}
+function mountInlineBoards() {
+  for (const el of document.querySelectorAll('.inline-board:not([data-mounted])')) {
+    const at = codeBlockOf(el);
+    if (!at) continue;
+    el.dataset.mounted = '';
+    const bv = makeBoardView(el, (md) => {
+      const cur = codeBlockOf(el);
+      if (!cur) return;
+      const text = boardBody(md);
+      emittedBoards.clear();
+      emittedBoards.set(text, boardPlaceholder(el.dataset.v));
+      const { view, node, pos } = cur;
+      view.dispatch(view.state.tr.replaceWith(pos + 1, pos + node.nodeSize - 1, view.state.schema.text(text)));
+    });
+    bv.load(at.node.textContent);
+  }
+}
+new MutationObserver(() => mountInlineBoards()).observe(document.body, { childList: true, subtree: true });
+function insertInlineBoard(ctx) {
+  ctx.get(commandsCtx).call(clearTextInCurrentBlockCommand.key);
+  const view = ctx.get(editorViewCtx);
+  const { schema, selection: { $from } } = view.state;
+  const text = boardBody(newBoard([t.colTodo, t.colDoing, t.colDone]));
+  view.dispatch(view.state.tr.replaceWith($from.before(), $from.after(), schema.nodes.code_block.create({ language: 'board' }, schema.text(text))));
+}
+
 // The handle sits at the text's left edge for every block, also for indented list items.
 let handleBlock = null; // block the handle currently belongs to, for "turn into"
 function handleAtLeftEdge({ active, editorDom }) {
@@ -369,7 +416,11 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
     featureConfigs: {
       [Crepe.Feature.Placeholder]: { text: placeholder, mode: 'block' },
       // Crepe's default code theme is always dark; follow the system instead.
-      [Crepe.Feature.CodeMirror]: { theme: isDark() ? oneDark : syntaxHighlighting(defaultHighlightStyle), ...codeIcons },
+      [Crepe.Feature.CodeMirror]: {
+        theme: isDark() ? oneDark : syntaxHighlighting(defaultHighlightStyle), ...codeIcons,
+        renderPreview: renderBoardPreview,
+        previewOnlyByDefault: true, // only boards have a preview; they open as the board, the toggle shows the text
+      },
       [Crepe.Feature.Toolbar]: toolbarIcons,
       [Crepe.Feature.ListItem]: listIcons,
       [Crepe.Feature.Table]: tableIcons,
@@ -396,6 +447,7 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
         advancedGroup: { label: t.advanced, image: null, math: null, codeBlock: { label: t.codeBlock, icon: si.codeBlock }, table: { label: t.table, icon: si.table } },
         buildMenu: (b) => {
           b.getGroup('text').addItem('callout', { label: t.callout, icon: si.callout, onRun: insertCallout });
+          b.getGroup('advanced').addItem('board', { label: t.inlineBoard, icon: si.board, onRun: insertInlineBoard });
         },
       },
     },
@@ -417,13 +469,22 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
 }
 
 // ---------- Boards ----------
-const boardView = createBoardView($('#board'), {
-  t: new Proxy({}, { get: (_, k) => t[k] }), // follows language switches
-  esc,
-  onChange: (md) => scheduleSave(md),
-  openCard: (ci, ki) => openCard(ci, ki).catch(toast),
-  openMenu: (anchor, ci) => openMenu(anchor, item('rename-col', t.rename, `data-col="${ci}"`) + item('delete-col', t.deleteColumn, `data-col="${ci}"`, 'danger')),
-});
+// Shared by the board note and the inline boards in notes; card dialog and column menu act on `activeBoard`.
+let activeBoard = null;
+function makeBoardView(host, onChange) {
+  const bv = createBoardView(host, {
+    t: new Proxy({}, { get: (_, k) => t[k] }), // follows language switches
+    esc,
+    onChange,
+    openCard: (ci, ki) => { activeBoard = bv; openCard(ci, ki).catch(toast); },
+    openMenu: (anchor, ci) => {
+      activeBoard = bv;
+      openMenu(anchor, item('rename-col', t.rename, `data-col="${ci}"`) + item('delete-col', t.deleteColumn, `data-col="${ci}"`, 'danger'));
+    },
+  });
+  return bv;
+}
+const boardView = makeBoardView($('#board'), (md) => scheduleSave(md));
 
 // Markdown of what is on screen right now; compared with `baseline` to detect unsaved edits.
 const currentMarkdown = () => (codeView.active ? codeView.value() : boardView.active ? tidy(boardView.markdown()) : crepe ? tidy(crepe.getMarkdown()) : null);
@@ -790,12 +851,12 @@ let cardEditor = null;
 let cardAt = null; // [column, card] being edited
 
 async function openCard(ci, ki) {
-  const card = boardView.card(ci, ki);
+  const card = activeBoard.card(ci, ki);
   if (!card) return;
   cardAt = [ci, ki];
   cardDialog.innerHTML = `<div class="card-window">
     <div class="card-head">
-      <span class="card-col">${icon.board}${esc(boardView.column(ci).title)}</span>
+      <span class="card-col">${icon.board}${esc(activeBoard.column(ci).title)}</span>
       <button class="icon" data-action="close-card" title="${esc(t.close)} (Esc)">${icon.close}</button>
     </div>
     <div class="card-body">
@@ -820,10 +881,10 @@ cardDialog.addEventListener('close', async () => {
   if (cardAt) {
     const [ci, ki] = cardAt;
     cardAt = null;
-    const card = boardView.card(ci, ki);
+    const card = activeBoard.card(ci, ki);
     const title = $('#card-title').value.replace(/\s+/g, ' ').trim() || card?.title;
     const details = ed ? tidy(ed.getMarkdown()).trim() : card?.details;
-    if (card && (title !== card.title || details !== card.details)) boardView.updateCard(ci, ki, { title, details });
+    if (card && (title !== card.title || details !== card.details)) activeBoard.updateCard(ci, ki, { title, details });
   }
   await ed?.destroy();
 });
@@ -910,19 +971,19 @@ const actions = {
   },
   'reveal-vault': () => api('POST', '/api/reveal-vault', {}),
   'new-board': (el) => newNote(el.dataset.folder ?? state.activeFolder, newBoard([t.colTodo, t.colDoing, t.colDone]), t.newBoard),
-  'rename-col': (el) => boardView.editColumn(Number(el.dataset.col)),
+  'rename-col': (el) => activeBoard.editColumn(Number(el.dataset.col)),
   'delete-col': (el) => {
     const ci = Number(el.dataset.col);
-    const col = boardView.column(ci);
+    const col = activeBoard.column(ci);
     if (col.cards.length && !confirm(t.deleteColumnConfirm(col.title, col.cards.length))) return;
-    boardView.deleteColumn(ci);
+    activeBoard.deleteColumn(ci);
   },
   'close-card': () => cardDialog.close(),
   'delete-card': () => {
     const [ci, ki] = cardAt;
     cardAt = null;
     cardDialog.close();
-    boardView.deleteCard(ci, ki);
+    activeBoard.deleteCard(ci, ki);
   },
   'open-file': (el) => openFile(el.dataset.file),
   'toggle-wrap': async () => {

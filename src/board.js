@@ -49,6 +49,9 @@ export function serializeBoard(board) {
   return parts.join('\n').replace(/\n+$/, '\n');
 }
 
+// The board Markdown without its frontmatter, as kept inside a ```board block in a note.
+export const boardBody = (md) => md.replace(MARK, '').trim();
+
 export const newBoard = (titles) => serializeBoard({ head: '---\nmardow: board\n---\n', intro: '', columns: titles.map((title) => ({ title, cards: [] })) });
 
 // Checklist progress inside the details, e.g. [2, 5]; null when there is none.
