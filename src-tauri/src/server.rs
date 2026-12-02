@@ -216,6 +216,7 @@ struct Body {
     todos: bool,
     archived: bool,
     days: f64,
+    line: usize,
     order: Vec<String>,
 }
 
@@ -413,6 +414,15 @@ async fn set_folder_order(State(s): St, Json(b): Json<Body>) -> R {
     ok()
 }
 
+async fn todos(State(s): St) -> R<Vec<vault::Todo>> {
+    Ok(Json(vault::open_todos(&s.vault()?)?))
+}
+
+async fn check_todo(State(s): St, Json(b): Json<Body>) -> R {
+    vault::check_todo(&s.vault()?, &b.path, b.line)?;
+    ok()
+}
+
 async fn create_folder(State(s): St, Json(b): Json<Body>) -> R {
     Ok(Json(json!({ "name": vault::create_folder(&s.vault()?, &b.name)? })))
 }
@@ -527,6 +537,8 @@ pub async fn serve(
         .route("/api/take-opened", post(take_opened))
         .route("/api/tree", get(tree))
         .route("/api/search", get(search))
+        .route("/api/todos", get(todos))
+        .route("/api/todo/check", post(check_todo))
         .route("/api/note", get(read_note).put(write_note).post(create_note).delete(delete_note))
         .route("/api/note/rename", post(rename_note))
         .route("/api/note/pin", post(pin_note))

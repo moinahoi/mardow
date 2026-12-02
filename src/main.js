@@ -40,6 +40,7 @@ const icon = {
   folderPlus: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
   inbox: '<svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4Z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg>',
   archive: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>',
   board: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
@@ -549,6 +550,24 @@ function renderTodos() {
 function showDoc(visible) {
   $('#doc').hidden = !visible;
   $('#empty').hidden = visible;
+  if (!visible) renderHome().catch(toast);
+}
+
+// ---------- Home: shown when no note is open; collects the open checkboxes of all notes ----------
+async function renderHome() {
+  if (!state.cfg.vault || !$('#doc').hidden) return;
+  const todos = await api('GET', '/api/todos');
+  const groups = Map.groupBy(todos, (td) => td.path);
+  $('#empty').innerHTML = `<div class="home-inner">
+    <h1 class="home-title">${esc(t.home)}</h1>
+    <section class="todo-box home-todos">
+      <div class="todo-head">${si.taskList}<span>${esc(t.openTodos)}</span><span class="todo-count">${todos.length}</span></div>
+      ${todos.length ? [...groups].map(([path, items]) => `<div class="todo-note">
+        <button class="todo-note-title" data-action="open" data-path="${esc(path)}">${icon.file}<span>${esc(items[0].title)}</span></button>
+        <ul>${items.map((td) => `<li><button class="todo-check" data-action="todo-check" data-path="${esc(path)}" data-line="${td.line}"></button>
+          <span data-action="open" data-path="${esc(path)}">${esc(td.text)}</span></li>`).join('')}</ul></div>`).join('')
+        : `<p class="todo-empty">${esc(t.noOpenTodos)}</p>`}
+    </section></div>`;
 }
 
 async function openNote(path) {
@@ -641,7 +660,7 @@ async function closeNote() {
 async function onExternalChange() {
   if (state.cfg.vault) await loadTree();
   const path = state.file ?? state.current; // a single file or a note
-  if (!path) return;
+  if (!path) return renderHome();
   await queue;
   const url = state.file ? '/api/file' : '/api/note';
   const saved = lastSaved;
@@ -779,7 +798,8 @@ function renderList() {
       : `<p class="muted">${esc(t.noResults)}</p>`;
     return;
   }
-  list.innerHTML = importantBlock() + folderBlock('', state.tree.root) + state.tree.folders.map((f) => folderBlock(f.name, f.notes)).join('') + archiveBlock();
+  const home = `<div class="home-row ${state.current || state.file ? '' : 'active'}" data-action="home">${icon.home}<span>${esc(t.home)}</span></div>`;
+  list.innerHTML = home + importantBlock() + folderBlock('', state.tree.root) + state.tree.folders.map((f) => folderBlock(f.name, f.notes)).join('') + archiveBlock();
   const input = list.querySelector('.rename');
   if (input) { input.focus(); input.select(); }
 }
@@ -962,6 +982,11 @@ const actions = {
     const note = allNotes().find((n) => n.path === el.dataset.path);
     await api('POST', '/api/note/important', { path: el.dataset.path, important: !note?.important });
     await loadTree();
+  },
+  home: async () => { await flush(); await closeNote(); },
+  'todo-check': async (el) => {
+    await api('POST', '/api/todo/check', { path: el.dataset.path, line: Number(el.dataset.line) });
+    await renderHome();
   },
   todos: async (el) => {
     const note = allNotes().find((n) => n.path === el.dataset.path);
@@ -1350,7 +1375,7 @@ function applyLang() {
   resizer.setAttribute('aria-label', t.resizeSidebar);
   resizer.title = t.resizeSidebarHint;
   $('#settings-btn').title = `${t.settings} (${key(',')})`;
-  $('#empty').innerHTML = `<p>${esc(t.emptyEditor)}</p>`;
+  renderHome().catch(toast);
   $('#welcome').innerHTML = `<h1>${esc(t.welcome)}</h1><p>${esc(t.welcomeText)}</p>
     <button class="primary" data-action="pick-vault">${esc(t.pickFolder)}</button>
     <form id="path-form"><input name="path" required placeholder="${esc(t.orPath)} – ~/Notes" /><button>${esc(t.open)}</button></form>`;

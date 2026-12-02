@@ -417,6 +417,63 @@ pub fn delete_folder(vault: &Path, name: &str) -> Result<()> {
     update_paths(vault, |p| p.retain(|x| !x.starts_with(&prefix)))
 }
 
+#[derive(Serialize)]
+pub struct Todo {
+    pub path: String,
+    pub title: String,
+    /// 0-based line in the file, for `check_todo`.
+    pub line: usize,
+    pub text: String,
+}
+
+/// The text of an open checkbox line ("- [ ] Milch"), at any indent; None for anything else.
+fn open_task(line: &str) -> Option<&str> {
+    let l = line.trim_start();
+    let rest = l.strip_prefix("- ").or_else(|| l.strip_prefix("* ")).or_else(|| l.strip_prefix("+ "))?;
+    let text = rest.strip_prefix("[ ] ")?.trim();
+    (!text.is_empty()).then_some(text)
+}
+
+/// Lines of a note with their line breaks, outside fenced code (inline boards, code samples) only.
+fn prose_lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    let mut fence = false;
+    text.split_inclusive('\n').enumerate().filter(move |(_, line)| {
+        let l = line.trim_start();
+        if l.starts_with("```") || l.starts_with("~~~") {
+            fence = !fence;
+            return false;
+        }
+        !fence
+    })
+}
+
+/// Open checkboxes of every note outside the archive, in sidebar folder order.
+// shortcut: reads every note per call like `search`; fine for a few thousand notes.
+pub fn open_todos(vault: &Path) -> Result<Vec<Todo>> {
+    let t = tree(vault)?;
+    let mut todos = Vec::new();
+    for note in t.root.iter().chain(t.folders.iter().flat_map(|f| f.notes.iter())) {
+        let text = read_note(vault, &note.path)?;
+        for (line, raw) in prose_lines(&text) {
+            if let Some(task) = open_task(raw) {
+                todos.push(Todo { path: note.path.clone(), title: note.title.clone(), line, text: task.to_string() });
+            }
+        }
+    }
+    Ok(todos)
+}
+
+/// Ticks the checkbox on `line`, but only if that line is still an open checkbox (the file may have changed).
+pub fn check_todo(vault: &Path, rel: &str, line: usize) -> Result<()> {
+    let text = read_note(vault, rel)?;
+    let mut lines: Vec<String> = text.split_inclusive('\n').map(String::from).collect();
+    match lines.get_mut(line) {
+        Some(l) if open_task(l).is_some() => *l = l.replacen("[ ]", "[x]", 1),
+        _ => return Err(Error { status: 409, msg: "the checkbox has changed, reload".into() }),
+    }
+    write_note(vault, rel, &lines.concat())
+}
+
 // shortcut: reads every file per query, fine for a few thousand notes; add an index if it gets slow.
 pub fn search(vault: &Path, query: &str) -> Result<Vec<Note>> {
     let lower = |s: &str| -> Vec<char> { s.chars().map(|c| c.to_lowercase().next().unwrap_or(c)).collect() };
@@ -516,6 +573,15 @@ mod tests {
         update_meta(&vault, |m| { m.archived.insert(old.clone(), 1.0); }).unwrap();
         assert_eq!(purge_archive(&vault, 1.0).unwrap(), 1);
         assert!(tree(&vault).unwrap().archive.is_empty());
+
+        // TODOs: open checkboxes only, none from code blocks, ticked by line.
+        let todo = create_note(&vault, "", "Tasks").unwrap();
+        write_note(&vault, &todo, "---\nx: 1\n---\n- [ ] Eins\n- [x] Fertig\n```\n- [ ] Code\n```\n  * [ ] Zwei\n- [ ]\n").unwrap();
+        let open: Vec<_> = open_todos(&vault).unwrap().into_iter().filter(|t| t.path == todo).collect();
+        assert_eq!(open.iter().map(|t| (t.line, t.text.as_str())).collect::<Vec<_>>(), [(3, "Eins"), (8, "Zwei")]);
+        check_todo(&vault, &todo, 8).unwrap();
+        assert!(read_note(&vault, &todo).unwrap().contains("  * [x] Zwei\n"));
+        assert!(check_todo(&vault, &todo, 4).is_err(), "an already ticked line is refused");
 
         for bad_path in ["../x.md", "/etc/passwd.md", "a/b/c.md", ".hidden.md", "x.txt", ""] {
             assert!(resolve_note(&vault, bad_path).is_err(), "{bad_path}");
