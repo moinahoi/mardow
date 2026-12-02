@@ -591,7 +591,7 @@ function folderBlock(name, notes) {
     : `<span class="folder-name">${esc(isRoot ? t.notes : name)}</span>`;
   return `<section class="folder ${open ? 'open' : ''} ${state.activeFolder === name ? 'active' : ''}">
     <div class="folder-head" data-action="toggle" data-folder="${esc(name)}">
-      <i class="chev">${icon.chevron}</i>${label}<span class="count">${notes.length}</span>
+      <i class="chev">${icon.chevron}</i>${label}
       <button class="icon small" data-action="new-board" data-folder="${esc(name)}" title="${esc(t.newBoard)}">${icon.board}</button>
       <button class="icon small" data-action="new-note" data-folder="${esc(name)}" title="${esc(t.newNote)} (${key('N')})">${icon.compose}</button>
       ${isRoot ? '' : `<button class="icon small" data-action="folder-menu" data-folder="${esc(name)}">${icon.more}</button>`}
@@ -607,7 +607,7 @@ function importantBlock() {
   const open = !state.collapsed.has(IMPORTANT);
   return `<section class="folder important-section ${open ? 'open' : ''}">
     <div class="folder-head" data-action="toggle" data-folder="${IMPORTANT}">
-      <i class="chev">${icon.chevron}</i><i class="star">${icon.star}</i><span class="folder-name">${esc(t.important)}</span><span class="count">${notes.length}</span>
+      <i class="chev">${icon.chevron}</i><i class="star">${icon.star}</i><span class="folder-name">${esc(t.important)}</span>
     </div>
     ${open ? `<div class="notes" data-important>${sorted(notes).map((n) => noteRow(n)).join('')}</div>` : ''}
   </section>`;
@@ -618,7 +618,7 @@ function archiveBlock() {
   if (!notes.length) return '';
   return `<section class="folder archive-section ${state.archiveOpen ? 'open' : ''}">
     <div class="folder-head" data-action="toggle" data-folder="${ARCHIVE}">
-      <i class="chev">${icon.chevron}</i><i class="kind">${icon.archive}</i><span class="folder-name">${esc(t.archive)}</span><span class="count">${notes.length}</span>
+      <i class="chev">${icon.chevron}</i><i class="kind">${icon.archive}</i><span class="folder-name">${esc(t.archive)}</span>
     </div>
     ${state.archiveOpen ? `<div class="notes" data-archive>${notes.map((n) => noteRow(n)).join('')}</div>` : ''}
   </section>`;
