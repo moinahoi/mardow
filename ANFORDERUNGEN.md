@@ -17,4 +17,6 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ erledigt (Commit)
 | 11 | Notifications: Reminder pro Notiz (Datum/Zeit, wiederkehrend), System-Benachrichtigung | ✅ | Notiz-Menü „Erinnerung …“: Datum/Zeit + einmalig/täglich/werktags/wöchentlich; Glocke in Sidebar + Infozeile; macOS-Mitteilung über tauri-plugin-notification (+ Hinweis im Fenster); verpasste feuern beim nächsten Start einmal |
 | 12 | Neues App-Icon: kräftigere Linien, moderner, edgier | ✅ | Dunkle Squircle mit Gradient-Rand, kräftiges kantiges „M↓“ (Markdown) im Sky→Violett→Pink-Verlauf; Quelle `assets/icon.svg` |
 
-Abschluss: finales Review aller Anforderungen, dann Push. ⬜
+Abschluss: finales Review aller Anforderungen, dann Push. ✅
+
+Screenshots liegen in `screenshots/` (nicht eingecheckt). Für #3 (Doppelklick) fehlt einer: macOS hat für Bedienungshilfen/Bildschirmaufnahme keine Freigabe erteilt.

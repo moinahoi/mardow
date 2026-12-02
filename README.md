@@ -67,6 +67,8 @@ mardow: board
 ## Sidebar
 
 - Oben stehen drei Symbole: neuer Ordner, neues Board und neue Notiz.
+- **Home** ganz oben zeigt die offenen Checkboxen aller Notizen (ohne Archiv und Code-Blöcke), nach Notiz gruppiert. Dort hakst du sie direkt ab.
+- **Inbox** sind die Notizen direkt im Notizordner, abgesetzt von den Unterordnern. Unterordner ziehst du am Kopf in eine andere Reihenfolge.
 - **Wichtig:** Über `…` an einer Notiz wählst du „Als wichtig markieren“. Die Notiz wandert dann in den rosa markierten Bereich „Wichtig“ ganz oben. Ziehst du sie wieder in einen Ordner, ist sie nicht mehr wichtig.
 - **Sortierung** (Einstellungen › Allgemein): zuletzt bearbeitet, zuletzt erstellt, alphabetisch oder manuell. Angepinnte Notizen stehen immer oben.
 - **Einzelne Dateien:** Beliebige Textdateien (z. B. `.txt`, `.json`, `.md`) ziehst du aus dem Finder ins Fenster oder öffnest sie über „Öffnen mit › Mardow“. Sie stehen dann unter „Hello!“ im gestrichelten Bereich „Einzelne Dateien“, unabhängig von jedem Notizordner. Markdown öffnet im Editor, alles andere in einer Code-Ansicht wie in VS Code: Zeilennummern, Syntaxfarben passend zur Dateiendung, aktuelle Zeile, Klammerpaare, Einklappen und Suche mit ⌘F. Der Knopf rechts in der Kopfzeile schaltet den Zeilenumbruch um und gilt für alle Dateien. Das × entfernt eine Datei nur aus der Liste. Damit die Leertasten-Vorschau im Finder „Mit Mardow öffnen“ anbietet, machst du Mardow im Finder unter „Informationen › Öffnen mit › Alle ändern“ zum Standard für diesen Dateityp.
@@ -80,6 +82,10 @@ mardow: board
 - Ein Klick auf den Griff (sechs Punkte) links neben einer Zeile wandelt sie um: Text, Überschrift, Zitat, Liste, Checkliste oder Code. Der Text bleibt erhalten. Gedrückt halten und ziehen verschiebt die Zeile.
 - Eingefügte Webadressen (`https://…`, `www.…`) werden automatisch zu Links. ⌘-Klick öffnet einen Link im Standardbrowser, ein normaler Klick setzt nur den Cursor. Auch die Adresse im kleinen Link-Fenster über einem Link öffnet ihn.
 - Tabellen legst du über `/` › Erweitert › Tabelle an. Markdown-Tabellen aus Dateien werden als Tabelle angezeigt.
+- **Call-out:** `/Call-out` legt eine farbige Box an. In der Datei ist das ein Zitat, das mit einem Emoji beginnt (`> 💡 Text`).
+- **Inline-Board:** `/Board` legt ein Board mitten in der Notiz an, gespeichert als ```` ```board ````-Code-Block (Spalten `##`, Karten `-`).
+- **TODO-Übersicht:** `…` an einer Notiz › „TODO-Übersicht anzeigen“ blendet über dem Text eine Box mit allen Checkboxen der Notiz ein.
+- **Erinnerung:** `…` an einer Notiz › „Erinnerung …“ setzt Datum und Uhrzeit, einmalig, täglich, werktags oder wöchentlich. Mardow zeigt sie als macOS-Mitteilung, solange die App läuft; verpasste kommen beim nächsten Start einmal.
 
 ## Wie die Dateien aussehen
 
