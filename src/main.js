@@ -1,6 +1,9 @@
 import { Crepe } from '@milkdown/crepe';
 import { $prose, $inputRule } from '@milkdown/kit/utils';
-import { remarkStringifyOptionsCtx, editorViewOptionsCtx, editorViewCtx } from '@milkdown/kit/core';
+import { remarkStringifyOptionsCtx, editorViewOptionsCtx, editorViewCtx, commandsCtx } from '@milkdown/kit/core';
+import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark';
+import { setBlockType, wrapIn } from '@milkdown/kit/prose/commands';
+import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { Plugin, PluginKey, TextSelection, AllSelection } from '@milkdown/kit/prose/state';
 import { liftListItem } from '@milkdown/kit/prose/schema-list';
@@ -304,6 +307,30 @@ function backspaceOutdents(view, e) {
   return liftListItem(item.type)(view.state, view.dispatch);
 }
 
+// Call-out: a quote that starts with an emoji ("> 💡 Text") is drawn as a highlighted box. Plain Markdown, so it
+// reads fine elsewhere; the emoji can be swapped for any other (⚠️, ✅, 📌 …).
+const calloutStart = /^\p{Extended_Pictographic}/u;
+const callouts = $prose(() => new Plugin({
+  props: {
+    decorations(state) {
+      const decos = [];
+      state.doc.descendants((node, pos) => {
+        if (node.type.name !== 'blockquote') return;
+        if (calloutStart.test(node.firstChild?.textContent ?? '')) decos.push(Decoration.node(pos, pos + node.nodeSize, { class: 'callout' }));
+      });
+      return DecorationSet.create(state.doc, decos);
+    },
+  },
+}));
+function insertCallout(ctx) {
+  ctx.get(commandsCtx).call(clearTextInCurrentBlockCommand.key);
+  const view = ctx.get(editorViewCtx);
+  const run = (cmd) => cmd(view.state, view.dispatch);
+  run(setBlockType(view.state.schema.nodes.paragraph));
+  run(wrapIn(view.state.schema.nodes.blockquote));
+  view.dispatch(view.state.tr.insertText('💡 '));
+}
+
 // The handle sits at the text's left edge for every block, also for indented list items.
 let handleBlock = null; // block the handle currently belongs to, for "turn into"
 function handleAtLeftEdge({ active, editorDom }) {
@@ -367,10 +394,13 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
           taskList: { label: t.taskList, icon: si.taskList },
         },
         advancedGroup: { label: t.advanced, image: null, math: null, codeBlock: { label: t.codeBlock, icon: si.codeBlock }, table: { label: t.table, icon: si.table } },
+        buildMenu: (b) => {
+          b.getGroup('text').addItem('callout', { label: t.callout, icon: si.callout, onRun: insertCallout });
+        },
       },
     },
   });
-  c.editor.use(dropUnusedPlusLine).use(arrows).use(taskList).use(uncheckNewItem).use(links);
+  c.editor.use(dropUnusedPlusLine).use(callouts).use(arrows).use(taskList).use(uncheckNewItem).use(links);
   // Plain-text clipboard without Markdown syntax. A view prop, because those win over Milkdown's clipboard plugin.
   c.editor.config((ctx) => ctx.update(editorViewOptionsCtx, (o) => ({
     ...o,

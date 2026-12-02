@@ -21,6 +21,8 @@ export const slashIcons = {
   taskList: thin('<rect x="3.5" y="4" width="6" height="6" rx="1.5"/><path d="m5 7 1.2 1.2L8.2 6"/><rect x="3.5" y="14" width="6" height="6" rx="1.5"/><path d="M13 7h7M13 17h7"/>'),
   codeBlock: thin('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
   table: thin('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M10 9.5v10"/>'),
+  callout: thin('<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M7.5 10.5h.01M10.5 10.5h6M7.5 14h9"/>'),
+  board: thin('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.2 4.5v15M14.8 4.5v15"/>'),
 };
 
 export const toolbarIcons = {

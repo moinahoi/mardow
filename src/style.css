@@ -349,6 +349,11 @@ kbd {
 .md-editor .milkdown .ProseMirror { caret-color: var(--violet); }
 .md-editor .milkdown a { color: var(--sky); text-decoration-color: color-mix(in srgb, var(--sky) 40%, transparent); }
 .md-editor .milkdown blockquote { border-left-color: var(--violet); }
+/* Call-out: a quote starting with an emoji (see main.js) becomes a soft, tinted box */
+.md-editor .milkdown .ProseMirror blockquote.callout { margin: 10px 0; padding: 10px 14px; border-radius: 10px; box-sizing: border-box;
+  background: color-mix(in srgb, var(--violet) 8%, transparent); border: 1px solid color-mix(in srgb, var(--violet) 18%, transparent); }
+.md-editor .milkdown .ProseMirror blockquote.callout::before { display: none; }
+.md-editor .milkdown .ProseMirror blockquote.callout > p { margin: 0; }
 
 /* Block handle: small and quiet until hovered, like Notion */
 .md-editor .milkdown .milkdown-block-handle { gap: 0; }

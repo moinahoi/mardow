@@ -63,7 +63,7 @@ const strings = {
     bold: 'Fett', italic: 'Kursiv', inlineCode: 'Inline-Code',
     headings: 'Überschrift 1–3', undoRedo: 'Widerrufen / Wiederholen',
     // Crepe slash menu
-    text: 'Text', heading: (n) => `Überschrift ${n}`, quote: 'Zitat', divider: 'Trennlinie',
+    text: 'Text', heading: (n) => `Überschrift ${n}`, quote: 'Zitat', divider: 'Trennlinie', callout: 'Call-out',
     lists: 'Listen', bulletList: 'Aufzählung', orderedList: 'Nummerierte Liste', taskList: 'Checkliste',
     advanced: 'Erweitert', codeBlock: 'Code', table: 'Tabelle',
     // Boards
@@ -135,7 +135,7 @@ const strings = {
     slashMenu: 'Command menu (at line start)',
     bold: 'Bold', italic: 'Italic', inlineCode: 'Inline code',
     headings: 'Heading 1–3', undoRedo: 'Undo / Redo',
-    text: 'Text', heading: (n) => `Heading ${n}`, quote: 'Quote', divider: 'Divider',
+    text: 'Text', heading: (n) => `Heading ${n}`, quote: 'Quote', divider: 'Divider', callout: 'Callout',
     lists: 'Lists', bulletList: 'Bullet list', orderedList: 'Numbered list', taskList: 'Checklist',
     advanced: 'Advanced', codeBlock: 'Code', table: 'Table',
     newBoard: 'New board', colTodo: 'To do', colDoing: 'Doing', colDone: 'Done',
