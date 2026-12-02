@@ -545,7 +545,7 @@ function renderTodos() {
   const done = items.filter((i) => i.checked).length;
   box.innerHTML = `<div class="todo-head">${si.taskList}<span>${esc(t.todos)}</span><span class="todo-count">${done}/${items.length}</span></div>
     ${items.length ? `<ul>${items.map((i) => `<li class="${i.checked ? 'done' : ''}">
-      <button class="todo-check" data-action="todo-toggle" data-pos="${i.pos}" aria-pressed="${i.checked}">${i.checked ? icon.check : ''}</button>
+      <button class="todo-check" data-action="todo-toggle" data-pos="${i.pos}" aria-pressed="${i.checked}" aria-label="${esc(i.text)}">${i.checked ? icon.check : ''}</button>
       <span data-action="todo-jump" data-pos="${i.pos}">${esc(i.text) || '&nbsp;'}</span></li>`).join('')}</ul>` : `<p class="todo-empty">${esc(t.noTodos)}</p>`}`;
 }
 
@@ -559,14 +559,15 @@ function showDoc(visible) {
 async function renderHome() {
   if (!state.cfg.vault || !$('#doc').hidden) return;
   const todos = await api('GET', '/api/todos');
-  const groups = Map.groupBy(todos, (td) => td.path);
+  const groups = new Map();
+  for (const td of todos) groups.set(td.path, [...(groups.get(td.path) ?? []), td]);
   $('#empty').innerHTML = `<div class="home-inner">
     <h1 class="home-title">${esc(t.home)}</h1>
     <section class="todo-box home-todos">
       <div class="todo-head">${si.taskList}<span>${esc(t.openTodos)}</span><span class="todo-count">${todos.length}</span></div>
       ${todos.length ? [...groups].map(([path, items]) => `<div class="todo-note">
         <button class="todo-note-title" data-action="open" data-path="${esc(path)}">${icon.file}<span>${esc(items[0].title)}</span></button>
-        <ul>${items.map((td) => `<li><button class="todo-check" data-action="todo-check" data-path="${esc(path)}" data-line="${td.line}"></button>
+        <ul>${items.map((td) => `<li><button class="todo-check" data-action="todo-check" data-path="${esc(path)}" data-line="${td.line}" aria-label="${esc(td.text)}"></button>
           <span data-action="open" data-path="${esc(path)}">${esc(td.text)}</span></li>`).join('')}</ul></div>`).join('')
         : `<p class="todo-empty">${esc(t.noOpenTodos)}</p>`}
     </section></div>`;
