@@ -605,7 +605,7 @@ function folderBlock(name, notes) {
     : `<span class="folder-name">${esc(isRoot ? t.inbox : name)}</span>`;
   // The notes folder's own top level is the "Inbox", set apart from the real folders below it.
   return `<section class="folder ${isRoot ? 'inbox-section' : ''} ${open ? 'open' : ''} ${state.activeFolder === name ? 'active' : ''}">
-    <div class="folder-head" data-action="toggle" data-folder="${esc(name)}">
+    <div class="folder-head" data-action="toggle" data-folder="${esc(name)}" draggable="${!isRoot && state.renaming !== name && !state.query}">
       <i class="chev">${icon.chevron}</i>${isRoot ? `<i class="kind">${icon.inbox}</i>` : ''}${label}
       <button class="icon small" data-action="new-board" data-folder="${esc(name)}" title="${esc(t.newBoard)}">${icon.board}</button>
       <button class="icon small" data-action="new-note" data-folder="${esc(name)}" title="${esc(t.newNote)} (${key('N')})">${icon.compose}</button>
@@ -964,7 +964,30 @@ function noteDropTarget(e) {
 const clearNoteMarks = () => $('#list').querySelectorAll('.drop-before, .drop-after, .drop-into')
   .forEach((n) => n.classList.remove('drop-before', 'drop-after', 'drop-into'));
 
+// Folders are dragged by their heading and dropped before or after another folder (the Inbox stays on top).
+let dragFolder = null;
+function folderDropTarget(e) {
+  const head = dragFolder != null && e.target.closest('.folder-head[draggable="true"]');
+  if (!head || head.dataset.folder === dragFolder) return null;
+  const r = head.getBoundingClientRect();
+  return { head, before: e.clientY < r.top + r.height / 2 };
+}
+async function dropFolder(name, tg) {
+  const order = state.tree.folders.map((f) => f.name).filter((f) => f !== name);
+  order.splice(order.indexOf(tg.head.dataset.folder) + (tg.before ? 0 : 1), 0, name);
+  await api('POST', '/api/folder/order', { order });
+  await loadTree();
+}
+
 $('#list').addEventListener('dragstart', (e) => {
+  const head = e.target.closest?.('.folder-head[draggable="true"]');
+  if (head) {
+    dragFolder = head.dataset.folder;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+    requestAnimationFrame(() => head.parentElement.classList.add('dragging'));
+    return;
+  }
   const row = e.target.closest?.('.note[draggable="true"]');
   if (!row) return;
   dragNote = row.dataset.path;
@@ -973,6 +996,13 @@ $('#list').addEventListener('dragstart', (e) => {
   requestAnimationFrame(() => row.classList.add('dragging'));
 });
 $('#list').addEventListener('dragover', (e) => {
+  if (dragFolder != null) {
+    const ft = folderDropTarget(e);
+    clearNoteMarks();
+    if (!ft) return;
+    e.preventDefault();
+    return void ft.head.classList.add(ft.before ? 'drop-before' : 'drop-after');
+  }
   const tg = noteDropTarget(e);
   if (!tg) return;
   e.preventDefault();
@@ -983,10 +1013,19 @@ $('#list').addEventListener('dragover', (e) => {
 $('#list').addEventListener('dragleave', (e) => { if (!$('#list').contains(e.relatedTarget)) clearNoteMarks(); });
 $('#list').addEventListener('dragend', () => {
   dragNote = null;
+  dragFolder = null;
   clearNoteMarks();
   $('#list').querySelectorAll('.dragging').forEach((n) => n.classList.remove('dragging'));
 });
 $('#list').addEventListener('drop', (e) => {
+  if (dragFolder != null) {
+    const ft = folderDropTarget(e);
+    const name = dragFolder;
+    clearNoteMarks();
+    if (!ft) return;
+    e.preventDefault();
+    return void dropFolder(name, ft).catch(toast);
+  }
   const tg = noteDropTarget(e);
   const path = dragNote;
   clearNoteMarks();

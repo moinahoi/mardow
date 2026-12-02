@@ -89,6 +89,9 @@ struct Meta {
     important: Vec<String>,
     #[serde(default)]
     order: Vec<String>,
+    /// Folder order as dragged in the sidebar; folders not listed follow alphabetically.
+    #[serde(default)]
+    folders: Vec<String>,
     /// Archived notes: path -> archive time (ms).
     #[serde(default)]
     archived: std::collections::BTreeMap<String, f64>,
@@ -172,7 +175,7 @@ fn read_meta(vault: &Path) -> Meta {
 fn update_meta(vault: &Path, f: impl FnOnce(&mut Meta)) -> Result<()> {
     let mut meta = read_meta(vault);
     f(&mut meta);
-    for list in [&mut meta.pinned, &mut meta.important, &mut meta.order] {
+    for list in [&mut meta.pinned, &mut meta.important, &mut meta.order, &mut meta.folders] {
         let mut seen = std::collections::HashSet::new();
         list.retain(|p| seen.insert(p.clone()));
     }
@@ -243,7 +246,8 @@ pub fn tree(vault: &Path) -> Result<Tree> {
             folders.push(Folder { notes: list_notes(vault, &name, &meta)?, name });
         }
     }
-    folders.sort_by_key(|f| f.name.to_lowercase());
+    let rank = |name: &str| meta.folders.iter().position(|f| f == name).unwrap_or(usize::MAX);
+    folders.sort_by_key(|f| (rank(&f.name), f.name.to_lowercase()));
     let mut root = list_notes(vault, "", &meta)?;
     let mut archive = Vec::new();
     for notes in std::iter::once(&mut root).chain(folders.iter_mut().map(|f| &mut f.notes)) {
@@ -308,6 +312,14 @@ pub fn set_order(vault: &Path, order: &[String]) -> Result<()> {
         resolve_note(vault, rel)?;
     }
     update_meta(vault, |m| m.order = order.to_vec())
+}
+
+/// Saves the folder order; each name must be a valid folder name.
+pub fn set_folder_order(vault: &Path, names: &[String]) -> Result<()> {
+    for name in names {
+        resolve_folder(vault, name)?;
+    }
+    update_meta(vault, |m| m.folders = names.to_vec())
 }
 
 pub fn delete_note(vault: &Path, rel: &str) -> Result<()> {
@@ -378,6 +390,7 @@ pub fn rename_folder(vault: &Path, name: &str, new_name: &str) -> Result<String>
         next = unique_name(vault, &next, "");
     }
     fs::rename(from, resolve_folder(vault, &next)?)?;
+    update_meta(vault, |m| replace_path(&mut m.folders, name, &next))?;
     let prefix = format!("{name}/");
     update_paths(vault, |p| {
         for x in p.iter_mut().filter(|x| x.starts_with(&prefix)) {
@@ -389,6 +402,7 @@ pub fn rename_folder(vault: &Path, name: &str, new_name: &str) -> Result<String>
 
 pub fn delete_folder(vault: &Path, name: &str) -> Result<()> {
     trash::delete(resolve_folder(vault, name)?)?;
+    update_meta(vault, |m| m.folders.retain(|f| f != name))?;
     let prefix = format!("{name}/");
     update_paths(vault, |p| p.retain(|x| !x.starts_with(&prefix)))
 }
@@ -443,9 +457,16 @@ mod tests {
         assert_eq!(renamed, "Ideen/Mein- Projekt.md");
         assert_eq!(rename_note(&vault, &renamed, "mein- projekt").unwrap(), "Ideen/mein- projekt.md");
 
+        create_folder(&vault, "Archiv").unwrap();
+        set_folder_order(&vault, &["Ideen".into(), "Archiv".into()]).unwrap();
+        assert!(set_folder_order(&vault, &["..".into()]).is_err());
         let new_folder = rename_folder(&vault, "Ideen", "Projekte").unwrap();
         let t = tree(&vault).unwrap();
-        assert_eq!(t.folders.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["Projekte"]);
+        let names = |t: &Tree| t.folders.iter().map(|f| f.name.clone()).collect::<Vec<_>>();
+        assert_eq!(names(&t), ["Projekte", "Archiv"], "order follows the rename, not the alphabet");
+        delete_folder(&vault, "Archiv").unwrap();
+        let t = tree(&vault).unwrap();
+        assert_eq!(names(&t), ["Projekte"]);
         let pinned = t.folders[0].notes.iter().find(|n| n.pinned).unwrap();
         assert_eq!(pinned.path, format!("{new_folder}/mein- projekt.md"));
 

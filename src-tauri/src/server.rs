@@ -402,6 +402,11 @@ async fn set_order(State(s): St, Json(b): Json<Body>) -> R {
     ok()
 }
 
+async fn set_folder_order(State(s): St, Json(b): Json<Body>) -> R {
+    vault::set_folder_order(&s.vault()?, &b.order)?;
+    ok()
+}
+
 async fn create_folder(State(s): St, Json(b): Json<Body>) -> R {
     Ok(Json(json!({ "name": vault::create_folder(&s.vault()?, &b.name)? })))
 }
@@ -526,6 +531,7 @@ pub async fn serve(
         .route("/api/order", post(set_order))
         .route("/api/folder", post(create_folder).delete(delete_folder))
         .route("/api/folder/rename", post(rename_folder))
+        .route("/api/folder/order", post(set_folder_order))
         .route("/api/events", get(events))
         .fallback(static_file)
         .layer(middleware::from_fn(only_localhost))
