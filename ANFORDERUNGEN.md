@@ -12,7 +12,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ erledigt (Commit)
 | 6 | Ordner-Reihenfolge ändern | ✅ | Ordner am Kopf ziehen; Reihenfolge in `.mardow.json` (`folders`), folgt Umbenennen/Löschen |
 | 7 | Call-Out (hervorgehobene Box) per /-Befehl | ✅ | `/Call-out`; Markdown `> 💡 Text` (Zitat mit Emoji am Anfang wird zur Box, Emoji frei wählbar) |
 | 8 | Inline-Board per /-Befehl | ✅ | `/Board`; Code-Block ```` ```board ```` (Spalten `##`, Karten `-`), interaktiv per Vorschau, Edit-Schalter zeigt den Text |
-| 9 | TODO-Übersicht oben in der Notiz, pro Notiz einschaltbar | ⬜ | |
+| 9 | TODO-Übersicht oben in der Notiz, pro Notiz einschaltbar | ✅ | Notiz-Menü „TODO-Übersicht anzeigen“; Box über dem Text, abhaken/springen per Klick; Einstellung in `.mardow.json` (`todos`) |
 | 10 | Globale TODO-Box auf Home-Dashboard | ⬜ | |
 | 11 | Notifications: Reminder pro Notiz (Datum/Zeit, wiederkehrend), System-Benachrichtigung | ⬜ | |
 | 12 | Neues App-Icon: kräftigere Linien, moderner, edgier | ⬜ | |

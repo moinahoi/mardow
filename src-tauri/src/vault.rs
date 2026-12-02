@@ -44,6 +44,8 @@ pub struct Note {
     pub important: bool,
     /// Kanban board (frontmatter `mardow: board`), shown as a board instead of the text editor.
     pub board: bool,
+    /// Shows the summary of its checkboxes above the text.
+    pub todos: bool,
     /// When the note was archived (ms); archived notes are listed in `Tree::archive` only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub archived: Option<f64>,
@@ -87,6 +89,8 @@ struct Meta {
     pinned: Vec<String>,
     #[serde(default)]
     important: Vec<String>,
+    #[serde(default)]
+    todos: Vec<String>,
     #[serde(default)]
     order: Vec<String>,
     /// Folder order as dragged in the sidebar; folders not listed follow alphabetically.
@@ -175,7 +179,7 @@ fn read_meta(vault: &Path) -> Meta {
 fn update_meta(vault: &Path, f: impl FnOnce(&mut Meta)) -> Result<()> {
     let mut meta = read_meta(vault);
     f(&mut meta);
-    for list in [&mut meta.pinned, &mut meta.important, &mut meta.order, &mut meta.folders] {
+    for list in [&mut meta.pinned, &mut meta.important, &mut meta.todos, &mut meta.order, &mut meta.folders] {
         let mut seen = std::collections::HashSet::new();
         list.retain(|p| seen.insert(p.clone()));
     }
@@ -188,6 +192,7 @@ fn update_paths(vault: &Path, f: impl Fn(&mut Vec<String>)) -> Result<()> {
     update_meta(vault, |m| {
         f(&mut m.pinned);
         f(&mut m.important);
+        f(&mut m.todos);
         f(&mut m.order);
         // The archive map is keyed by path: run each key through `f` on its own (dropped = removed).
         m.archived = std::mem::take(&mut m.archived)
@@ -224,6 +229,7 @@ fn list_notes(vault: &Path, folder: &str, flags: &Meta) -> Result<Vec<Note>> {
         notes.push(Note {
             pinned: flags.pinned.contains(&rel),
             important: flags.important.contains(&rel),
+            todos: flags.todos.contains(&rel),
             board: is_board(&entry.path()),
             archived: flags.archived.get(&rel).copied(),
             title: name[..name.len() - 3].to_string(),
@@ -333,6 +339,10 @@ pub fn set_pinned(vault: &Path, rel: &str, on: bool) -> Result<()> {
 
 pub fn set_important(vault: &Path, rel: &str, on: bool) -> Result<()> {
     set_flag(vault, rel, on, |m| &mut m.important)
+}
+
+pub fn set_todos(vault: &Path, rel: &str, on: bool) -> Result<()> {
+    set_flag(vault, rel, on, |m| &mut m.todos)
 }
 
 fn set_flag(vault: &Path, rel: &str, on: bool, list: impl FnOnce(&mut Meta) -> &mut Vec<String>) -> Result<()> {
@@ -452,6 +462,7 @@ mod tests {
 
         write_note(&vault, &a, "# Hallo\n\nEine Notiz über Kaffee.").unwrap();
         set_pinned(&vault, &a, true).unwrap();
+        set_todos(&vault, &a, true).unwrap();
 
         let renamed = rename_note(&vault, &a, "Mein: Projekt").unwrap();
         assert_eq!(renamed, "Ideen/Mein- Projekt.md");
@@ -469,6 +480,7 @@ mod tests {
         assert_eq!(names(&t), ["Projekte"]);
         let pinned = t.folders[0].notes.iter().find(|n| n.pinned).unwrap();
         assert_eq!(pinned.path, format!("{new_folder}/mein- projekt.md"));
+        assert!(pinned.todos, "the TODO summary setting follows renames");
 
         let hits = search(&vault, "KAFFEE").unwrap();
         assert_eq!(hits.len(), 1);

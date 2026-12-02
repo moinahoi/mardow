@@ -209,6 +209,22 @@ body.file-drag::after { content: ''; position: fixed; inset: 6px; z-index: 200; 
 #title::placeholder { color: var(--muted); opacity: 0.5; }
 .note-info { display: flex; flex-wrap: wrap; gap: 6px; max-width: 760px; margin: 4px auto 0; padding: 0 60px; color: var(--muted); font-size: 12px; }
 .note-info:empty { display: none; }
+/* TODO summary: a quiet box above the text, set apart from the note itself */
+.todo-box { width: calc(100% - 120px); max-width: 640px; margin: 18px auto 4px; /* lines up with the text column */
+  padding: 10px 14px 8px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--side) 70%, transparent); }
+.todo-head { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.todo-head svg { width: 15px; height: 15px; }
+.todo-count { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.todo-box ul { margin: 0; padding: 0; list-style: none; }
+.todo-box li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.todo-box li > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.todo-box li > span:hover { color: var(--violet); }
+.todo-box li.done > span { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--pink) 50%, transparent); }
+.todo-check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; padding: 0; border: 1.3px solid color-mix(in srgb, var(--muted) 80%, transparent); border-radius: 4px; color: var(--violet); }
+.todo-check:hover { border-color: var(--violet); }
+.todo-check svg { width: 12px; height: 12px; stroke-width: 2; }
+.todo-box li.done .todo-check { border-color: var(--violet); }
+.todo-empty { margin: 0; padding: 2px 0 4px; color: var(--muted); }
 .note-info .dot { opacity: 0.6; }
 
 .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); padding: 24px; text-align: center; }
@@ -482,6 +498,7 @@ kbd {
 @media (max-width: 700px) {
   .board { padding: 0 24px 16px; }
   #title, .note-info, .md-editor .milkdown .ProseMirror { padding-left: 24px; padding-right: 24px; }
+  .todo-box { width: calc(100% - 48px); }
   .settings-body { flex-direction: column; }
   .settings-nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .settings-version { margin: 0 0 0 auto; white-space: nowrap; }

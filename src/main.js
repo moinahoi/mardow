@@ -39,6 +39,7 @@ const icon = {
   finder: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
   folderPlus: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
   inbox: '<svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4Z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>',
   archive: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>',
   board: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
@@ -515,10 +516,34 @@ async function mountEditor(markdown) {
   const host = $('#editor');
   host.innerHTML = '';
   const c = makeEditor(host, markdown);
-  c.on((l) => l.markdownUpdated((_, md) => { if (crepe === c) scheduleSave(md); }));
+  c.on((l) => l.markdownUpdated((_, md) => { if (crepe === c) { scheduleSave(md); renderTodos(); } }));
   await c.create();
   baseline = tidy(c.getMarkdown());
   crepe = c;
+  renderTodos();
+}
+
+// ---------- TODO summary: the note's checkboxes collected above the text (per note, from the note menu) ----------
+const editorView = () => crepe?.editor.action((ctx) => ctx.get(editorViewCtx));
+function noteTodos(view) {
+  const items = [];
+  view.state.doc.descendants((node, pos) => {
+    if (node.type.name === 'list_item' && node.attrs.checked != null) items.push({ pos, checked: node.attrs.checked, text: node.firstChild?.textContent ?? '' });
+  });
+  return items;
+}
+function renderTodos() {
+  const box = $('#todos');
+  const note = allNotes().find((n) => n.path === state.current);
+  const view = note?.todos && !boardView.active ? editorView() : null;
+  const items = view ? noteTodos(view) : [];
+  box.hidden = !view;
+  if (!view) return void (box.innerHTML = '');
+  const done = items.filter((i) => i.checked).length;
+  box.innerHTML = `<div class="todo-head">${si.taskList}<span>${esc(t.todos)}</span><span class="todo-count">${done}/${items.length}</span></div>
+    ${items.length ? `<ul>${items.map((i) => `<li class="${i.checked ? 'done' : ''}">
+      <button class="todo-check" data-action="todo-toggle" data-pos="${i.pos}" aria-pressed="${i.checked}">${i.checked ? icon.check : ''}</button>
+      <span data-action="todo-jump" data-pos="${i.pos}">${esc(i.text) || '&nbsp;'}</span></li>`).join('')}</ul>` : `<p class="todo-empty">${esc(t.noTodos)}</p>`}`;
 }
 
 function showDoc(visible) {
@@ -661,6 +686,7 @@ function when(ms) {
 }
 
 function renderInfo() {
+  renderTodos();
   if (state.file) return void ($('#note-info').innerHTML = `<span>${esc(t.looseFileInfo)}</span>`);
   const n = allNotes().find((x) => x.path === state.current);
   const full = (ms) => new Date(ms).toLocaleString(langOf(), { dateStyle: 'full', timeStyle: 'medium' });
@@ -804,6 +830,7 @@ function noteMenu(anchor, path) {
   }
   const note = allNotes().find((n) => n.path === path);
   openMenu(anchor, item('pin', note?.pinned ? t.unpin : t.pin, data) + item('important', note?.important ? t.unmarkImportant : t.markImportant, data)
+    + (note?.board ? '' : item('todos', note?.todos ? t.hideTodos : t.showTodos, data))
     + item('archive', t.archiveNote, data) + '<hr>' + item('delete-note', t.delete, data, 'danger'));
 }
 
@@ -935,6 +962,25 @@ const actions = {
     const note = allNotes().find((n) => n.path === el.dataset.path);
     await api('POST', '/api/note/important', { path: el.dataset.path, important: !note?.important });
     await loadTree();
+  },
+  todos: async (el) => {
+    const note = allNotes().find((n) => n.path === el.dataset.path);
+    await api('POST', '/api/note/todos', { path: el.dataset.path, todos: !note?.todos });
+    await loadTree();
+  },
+  'todo-toggle': (el) => {
+    const view = editorView();
+    const pos = Number(el.dataset.pos);
+    const node = view?.state.doc.nodeAt(pos);
+    if (node?.type.name !== 'list_item') return;
+    view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
+  },
+  'todo-jump': (el) => {
+    const view = editorView();
+    const pos = Number(el.dataset.pos);
+    if (!view || pos >= view.state.doc.content.size) return;
+    view.focus();
+    view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos + 2))).scrollIntoView());
   },
   archive: async (el) => {
     await flush();

@@ -213,6 +213,7 @@ struct Body {
     new_name: String,
     pinned: bool,
     important: bool,
+    todos: bool,
     archived: bool,
     days: f64,
     order: Vec<String>,
@@ -384,6 +385,11 @@ async fn important_note(State(s): St, Json(b): Json<Body>) -> R {
     ok()
 }
 
+async fn todos_note(State(s): St, Json(b): Json<Body>) -> R {
+    vault::set_todos(&s.vault()?, &b.path, b.todos)?;
+    ok()
+}
+
 async fn archive_note(State(s): St, Json(b): Json<Body>) -> R {
     vault::set_archived(&s.vault()?, &b.path, b.archived)?;
     ok()
@@ -526,6 +532,7 @@ pub async fn serve(
         .route("/api/note/pin", post(pin_note))
         .route("/api/note/important", post(important_note))
         .route("/api/note/archive", post(archive_note))
+        .route("/api/note/todos", post(todos_note))
         .route("/api/archive/purge", post(purge_archive))
         .route("/api/note/move", post(move_note))
         .route("/api/order", post(set_order))
