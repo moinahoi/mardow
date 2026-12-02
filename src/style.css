@@ -500,6 +500,11 @@ body.cmd-down .milkdown .ProseMirror a { cursor: pointer; }
 /* Page chrome never joins a text selection (⌘A, dragging across): only the note's content does. */
 #sidebar, .note-info, .main-top, .code-head { -webkit-user-select: none; user-select: none; }
 
+/* Inbox: the notes folder's top level, with room before the real folders */
+.inbox-section { margin-bottom: 14px; }
+.inbox-section .kind { display: grid; }
+.inbox-section .kind svg { width: 13px; height: 13px; }
+
 /* Archive: quiet, muted section at the bottom of the list */
 .archive-section > .folder-head { color: var(--muted); }
 .archive-section .kind { display: grid; }

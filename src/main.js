@@ -34,6 +34,7 @@ const icon = {
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   finder: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
   folderPlus: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4Z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg>',
   archive: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>',
   board: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
@@ -588,10 +589,11 @@ function folderBlock(name, notes) {
   const open = !state.collapsed.has(name);
   const label = state.renaming === name && !isRoot
     ? `<input class="rename" value="${esc(name)}" data-folder="${esc(name)}" />`
-    : `<span class="folder-name">${esc(isRoot ? t.notes : name)}</span>`;
-  return `<section class="folder ${open ? 'open' : ''} ${state.activeFolder === name ? 'active' : ''}">
+    : `<span class="folder-name">${esc(isRoot ? t.inbox : name)}</span>`;
+  // The notes folder's own top level is the "Inbox", set apart from the real folders below it.
+  return `<section class="folder ${isRoot ? 'inbox-section' : ''} ${open ? 'open' : ''} ${state.activeFolder === name ? 'active' : ''}">
     <div class="folder-head" data-action="toggle" data-folder="${esc(name)}">
-      <i class="chev">${icon.chevron}</i>${label}
+      <i class="chev">${icon.chevron}</i>${isRoot ? `<i class="kind">${icon.inbox}</i>` : ''}${label}
       <button class="icon small" data-action="new-board" data-folder="${esc(name)}" title="${esc(t.newBoard)}">${icon.board}</button>
       <button class="icon small" data-action="new-note" data-folder="${esc(name)}" title="${esc(t.newNote)} (${key('N')})">${icon.compose}</button>
       ${isRoot ? '' : `<button class="icon small" data-action="folder-menu" data-folder="${esc(name)}">${icon.more}</button>`}

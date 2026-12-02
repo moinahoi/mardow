@@ -5,7 +5,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ erledigt (Commit)
 | # | Anforderung | Status | Notiz |
 |---|-------------|--------|-------|
 | 1 | Anzahl Notizen pro Ordner entfernen | ✅ | Zähler bei Ordnern, Wichtig, Archiv entfernt (Board-Spalten behalten ihn) |
-| 2 | „Notes“-Ordner (Home-Verzeichnis) als „Inbox“, mit Abstand zu echten Ordnern | ⬜ | |
+| 2 | „Notes“-Ordner (Home-Verzeichnis) als „Inbox“, mit Abstand zu echten Ordnern | ✅ | Inbox-Icon, Abstand vor den Ordnern |
 | 3 | Doppelklick auf Fenstertitelleiste zum Vergrößern | ⬜ | |
 | 4 | Bug: Beim Löschen einer Checkbox bleibt die Einrückung erhalten | ⬜ | |
 | 5 | Schriften vereinheitlichen (Seitenliste, Inhalte) | ⬜ | |

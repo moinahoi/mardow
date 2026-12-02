@@ -1,6 +1,6 @@
 const strings = {
   de: {
-    notes: 'Notizen',
+    inbox: 'Inbox',
     search: 'Suchen',
     newNote: 'Neue Notiz',
     newFolder: 'Neuer Ordner',
@@ -73,7 +73,7 @@ const strings = {
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
   },
   en: {
-    notes: 'Notes',
+    inbox: 'Inbox',
     search: 'Search',
     newNote: 'New note',
     newFolder: 'New folder',
