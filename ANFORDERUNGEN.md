@@ -8,7 +8,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ erledigt (Commit)
 | 2 | „Notes“-Ordner (Home-Verzeichnis) als „Inbox“, mit Abstand zu echten Ordnern | ✅ | Inbox-Icon, Abstand vor den Ordnern |
 | 3 | Doppelklick auf Fenstertitelleiste zum Vergrößern | ✅ | Berechtigung `internal-toggle-maximize` für Tauris Drag-Region |
 | 4 | Bug: Beim Löschen einer Checkbox bleibt die Einrückung erhalten | ✅ | Backspace am Zeilenanfang eines Listeneintrags rückt aus (oberste Ebene → Text) |
-| 5 | Schriften vereinheitlichen (Seitenliste, Inhalte) | ⬜ | |
+| 5 | Schriften vereinheitlichen (Seitenliste, Inhalte) | ✅ | Eine Schrift-Variable `--font` überall, Gewichte nur 400/500/600, Editor 15px, Titel 30px |
 | 6 | Ordner-Reihenfolge ändern | ⬜ | |
 | 7 | Call-Out (hervorgehobene Box) per /-Befehl | ⬜ | |
 | 8 | Inline-Board per /-Befehl | ⬜ | |
