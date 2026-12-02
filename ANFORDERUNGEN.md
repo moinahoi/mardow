@@ -6,7 +6,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ erledigt (Commit)
 |---|-------------|--------|-------|
 | 1 | Anzahl Notizen pro Ordner entfernen | ✅ | Zähler bei Ordnern, Wichtig, Archiv entfernt (Board-Spalten behalten ihn) |
 | 2 | „Notes“-Ordner (Home-Verzeichnis) als „Inbox“, mit Abstand zu echten Ordnern | ✅ | Inbox-Icon, Abstand vor den Ordnern |
-| 3 | Doppelklick auf Fenstertitelleiste zum Vergrößern | ⬜ | |
+| 3 | Doppelklick auf Fenstertitelleiste zum Vergrößern | ✅ | Berechtigung `internal-toggle-maximize` für Tauris Drag-Region |
 | 4 | Bug: Beim Löschen einer Checkbox bleibt die Einrückung erhalten | ⬜ | |
 | 5 | Schriften vereinheitlichen (Seitenliste, Inhalte) | ⬜ | |
 | 6 | Ordner-Reihenfolge ändern | ⬜ | |
