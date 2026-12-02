@@ -1,5 +1,5 @@
 import { Crepe } from '@milkdown/crepe';
-import { $prose, $inputRule } from '@milkdown/kit/utils';
+import { $prose, $inputRule, $remark } from '@milkdown/kit/utils';
 import { remarkStringifyOptionsCtx, editorViewOptionsCtx, editorViewCtx, commandsCtx } from '@milkdown/kit/core';
 import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark';
 import { setBlockType, wrapIn } from '@milkdown/kit/prose/commands';
@@ -7,6 +7,7 @@ import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { Plugin, PluginKey, TextSelection, AllSelection } from '@milkdown/kit/prose/state';
 import { liftListItem } from '@milkdown/kit/prose/schema-list';
+import { restoreEmptyTasks } from './tasks.js';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '@fontsource/geist/latin-700.css'; // bundled for the sidebar's "Hello!" only
@@ -287,6 +288,8 @@ document.addEventListener('click', (e) => {
 // The pointer over links while ⌘ is held shows they open.
 for (const type of ['keydown', 'keyup', 'blur']) window.addEventListener(type, (e) => document.body.classList.toggle('cmd-down', !!e.metaKey));
 
+const emptyTasks = $remark('emptyTasks', () => () => restoreEmptyTasks);
+
 const uncheckNewItem = $prose(() => new Plugin({
   appendTransaction(trs, old, state) {
     if (!trs.some((tr) => tr.docChanged) || state.doc.content.size <= old.doc.content.size) return;
@@ -456,7 +459,7 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
       },
     },
   });
-  c.editor.use(dropUnusedPlusLine).use(callouts).use(arrows).use(taskList).use(uncheckNewItem).use(links);
+  c.editor.use(emptyTasks).use(dropUnusedPlusLine).use(callouts).use(arrows).use(taskList).use(uncheckNewItem).use(links);
   // Plain-text clipboard without Markdown syntax. A view prop, because those win over Milkdown's clipboard plugin.
   c.editor.config((ctx) => ctx.update(editorViewOptionsCtx, (o) => ({
     ...o,
