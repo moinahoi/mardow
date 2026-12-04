@@ -23,7 +23,7 @@ import { createBoardView } from './boardview.js';
 import { createCodeView } from './codeview.js';
 import { TYPES, currentType, selectBlock, turnInto } from './turninto.js';
 import { plainText, listStart } from './plaintext.js';
-import { nextAt, localInput } from './reminders.js';
+import { nextAt, localInput, presets } from './reminders.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -788,16 +788,27 @@ function reminderMenu(anchor, path) {
   const tomorrow9 = new Date();
   tomorrow9.setDate(tomorrow9.getDate() + 1);
   tomorrow9.setHours(9, 0, 0, 0);
+  const fmt = (ms) => new Date(ms).toLocaleString(langOf(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   openMenu(anchor, `<form class="reminder-form" data-path="${esc(path)}">
     <div class="menu-label">${icon.bell}${esc(t.reminder)}</div>
-    <input type="datetime-local" name="at" required value="${localInput(r?.at ?? tomorrow9.getTime())}" />
-    <select name="repeat">${repeats().map(([v, l]) => `<option value="${v}" ${v === (r?.repeat ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <div class="quick-picks">${presets(Date.now()).map(([k, ms]) => `<button type="button" class="quick-pick" data-at="${localInput(ms)}">
+      <span>${esc(t[k])}</span><small>${esc(fmt(ms))}</small></button>`).join('')}</div>
+    <input type="datetime-local" name="at" required value="${localInput(r?.at ?? tomorrow9.getTime())}" aria-label="${esc(t.reminder)}" />
+    <div class="segmented repeat" role="radiogroup">${repeats().map(([v, l]) => `<label><input type="radio" name="repeat" value="${v}" ${v === (r?.repeat ?? '') ? 'checked' : ''} /><span>${esc(l)}</span></label>`).join('')}</div>
     <div class="reminder-actions">
-      ${r ? `<button type="button" class="btn" data-action="reminder-remove" data-path="${esc(path)}">${esc(t.remove)}</button>` : ''}
+      ${r ? `<button type="button" class="btn quiet" data-action="reminder-remove" data-path="${esc(path)}">${esc(t.remove)}</button>` : ''}
       <button class="btn accent">${esc(t.save)}</button>
     </div>
   </form>`);
 }
+// A quick pick fills in the date; Save still confirms (no data-action: a click there must not close the menu).
+$('#menu').addEventListener('click', (e) => {
+  const pick = e.target.closest('.quick-pick');
+  if (!pick) return;
+  const form = pick.form;
+  form.at.value = pick.dataset.at;
+  form.querySelectorAll('.quick-pick').forEach((b) => b.classList.toggle('picked', b === pick));
+});
 
 $('#menu').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -832,7 +843,14 @@ function showReminder(n) {
     const note = new Notification(n.title, { body: t.reminderBody });
     note.onclick = open;
   }
-  toast({ message: `🔔 ${n.title}` }); // also in the window, e.g. when notifications are off
+  // Also in the window (e.g. when notifications are off), and it stays until opened or dismissed.
+  $(`#alerts .alert[data-path="${CSS.escape(n.path)}"]`)?.remove();
+  $('#alerts').insertAdjacentHTML('beforeend', `<div class="alert" role="alert" data-path="${esc(n.path)}">
+    <i class="alert-bell">${icon.bell}</i>
+    <div class="alert-text"><strong>${esc(n.title)}</strong><small>${esc(t.reminder)} · ${esc(when(Date.now()))}</small></div>
+    <button class="btn accent" data-action="alert-open" data-path="${esc(n.path)}">${esc(t.open)}</button>
+    <button class="icon small" data-action="alert-close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${icon.close}</button>
+  </div>`);
 }
 
 // Pinned notes stay on top in every order. "manual" follows the dragged order; new notes come first there.
@@ -1113,6 +1131,8 @@ const actions = {
     await loadTree();
   },
   home: async () => { await flush(); await closeNote(); },
+  'alert-open': async (el) => { el.closest('.alert').remove(); await openNote(el.dataset.path); },
+  'alert-close': (el) => el.closest('.alert').remove(),
   'todo-check': async (el) => {
     await api('POST', '/api/todo/check', { path: el.dataset.path, line: Number(el.dataset.line) });
     await renderHome();

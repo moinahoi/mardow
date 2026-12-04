@@ -243,13 +243,36 @@ body.file-drag::after { content: ''; position: fixed; inset: 6px; z-index: 200; 
 .reminder-chip svg, .note .bell svg { width: 12px; height: 12px; }
 .note .bell { display: grid; margin-left: 4px; color: color-mix(in srgb, var(--violet) 80%, transparent); }
 /* Reminder form inside the popup menu */
-.reminder-form { display: flex; flex-direction: column; gap: 8px; width: 240px; padding: 6px; }
+.reminder-form { display: flex; flex-direction: column; gap: 10px; width: 280px; padding: 6px; }
 .menu-label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
 .menu-label svg { width: 13px; height: 13px; }
-.reminder-form :is(input, select) { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); outline: none; }
-.reminder-form :is(input, select):focus { border-color: var(--violet); }
+.quick-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.quick-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; text-align: left; }
+.quick-pick small { color: var(--muted); font-size: 11px; }
+.quick-pick:hover { border-color: color-mix(in srgb, var(--violet) 55%, var(--line)); }
+.quick-pick.picked { border-color: var(--violet); background: var(--tint); }
+.reminder-form input[type="datetime-local"] { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); outline: none; }
+.reminder-form input[type="datetime-local"]:focus { border-color: var(--violet); }
+.segmented.repeat { display: flex; }
+.segmented.repeat label { flex: auto; }
+.segmented.repeat input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented.repeat span { display: block; padding: 4px 6px; border-radius: 6px; color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; }
+.segmented.repeat input:checked + span { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(15, 12, 30, 0.14); }
+.segmented.repeat input:focus-visible + span { outline: 2px solid color-mix(in srgb, var(--sky) 55%, transparent); }
 .reminder-actions { display: flex; justify-content: flex-end; gap: 6px; }
-.btn.accent { border-color: color-mix(in srgb, var(--violet) 50%, var(--line)); color: var(--violet); }
+.reminder-actions .quiet { margin-right: auto; border-color: transparent; color: var(--muted); }
+.btn.accent { border-color: transparent; background: var(--tint); color: var(--violet); font-weight: 500; }
+.btn.accent:hover { border-color: color-mix(in srgb, var(--violet) 50%, transparent); }
+/* Due reminders in the window: they stay until opened or closed. */
+#alerts { position: fixed; right: 16px; bottom: 16px; z-index: 210; display: flex; flex-direction: column; gap: 8px; }
+.alert { display: flex; align-items: center; gap: 10px; width: 320px; padding: 10px 10px 10px 12px; border-radius: 12px; background: var(--bg); box-shadow: var(--shadow); animation: alert-in 0.25s ease-out; }
+.alert-bell { display: grid; color: var(--violet); }
+.alert-bell svg { width: 18px; height: 18px; }
+.alert-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.alert-text strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+.alert-text small { color: var(--muted); font-size: 12px; }
+@keyframes alert-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
 
 /* Home dashboard (no note open) */
 .home { flex: 1; overflow-y: auto; padding: 8px 0 30vh; }
