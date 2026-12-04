@@ -529,9 +529,14 @@ kbd {
 .new-col { padding: 8px; }
 /* Inline board inside a note: same columns, no page margins, scrolls sideways within the text column */
 .md-editor .milkdown .milkdown-code-block .preview:has(.inline-board) { padding: 0; }
-/* A board is always a board: no language to pick. */
-.md-editor .milkdown .milkdown-code-block.board-block .language-button { display: none; }
-.md-editor .milkdown .milkdown-code-block.board-block .tools-button-group { margin-left: auto; }
+/* An inline board sits flush in the text: no code-block frame, no language/Copy/Edit bar
+   (its text view is in the block handle's menu). */
+.md-editor .milkdown .milkdown-code-block.board-block { padding: 0; background: none; }
+.md-editor .milkdown .milkdown-code-block.board-block .tools { display: none; }
+/* Selected as a block (handle menu): a soft ring instead of the hard outline, no text highlight on the cards. */
+.md-editor .milkdown .milkdown-code-block.board-block.selected { outline: none; border-radius: 12px; box-shadow: 0 0 0 2px var(--tint); }
+.milkdown .ProseMirror .inline-board ::selection { background: transparent; }
+.md-editor .milkdown .milkdown-code-block.board-block .codemirror-host:not(.hidden) { padding: 8px 0; border-radius: 8px; background: var(--side); }
 .milkdown .inline-board { margin: 4px 0 0; padding: 0 0 8px; font-size: 13px; line-height: 1.4; text-align: left; white-space: normal; }
 .inline-board .column { width: 220px; }
 /* Crepe resets padding and margin of everything inside the editor; give the board its own back. */

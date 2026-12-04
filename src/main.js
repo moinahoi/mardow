@@ -424,12 +424,15 @@ window.addEventListener('click', (e) => {
   turnView = view;
   turnPos = handleBlock.$pos.pos;
   const node = view.state.doc.nodeAt(turnPos);
-  const textual = !(node?.type.name === 'code_block' && node.attrs.language === 'board') && selectBlock(view, turnPos);
+  const board = node?.type.name === 'code_block' && node.attrs.language === 'board';
+  const textual = !board && selectBlock(view, turnPos);
   const cur = textual && currentType(view.state);
   const label = { text: t.text, h1: t.heading(1), h2: t.heading(2), h3: t.heading(3), quote: t.quote, bullet: t.bulletList, ordered: t.orderedList, task: t.taskList, code: t.codeBlock };
   const icons = { ...si, bullet: si.bulletList, ordered: si.orderedList, task: si.taskList, code: si.codeBlock };
   const turn = textual ? TYPES.map((k) => `<button class="item with-icon ${k === cur ? 'current' : ''}" data-action="turn-into" data-type="${k}">${icons[k]}<span>${esc(label[k])}</span></button>`).join('') + '<hr>' : '';
-  openMenu(handle, `${turn}<button class="item with-icon danger" data-action="delete-block">${si.trash}<span>${esc(t.deleteBlock)}</span></button>`);
+  const asText = board && !view.nodeDOM(turnPos)?.querySelector('.codemirror-host.hidden'); // board shown as its text now
+  const boardItem = board ? `<button class="item with-icon" data-action="board-text">${asText ? si.board : si.codeBlock}<span>${esc(asText ? t.showAsBoard : t.editAsText)}</span></button><hr>` : '';
+  openMenu(handle, `${turn}${boardItem}<button class="item with-icon danger" data-action="delete-block">${si.trash}<span>${esc(t.deleteBlock)}</span></button>`);
 }, true);
 
 // Removes the block at pos; an only child takes its wrapper (list, quote) along, so no empty list is left behind.
@@ -1113,6 +1116,7 @@ const actions = {
   'folder-menu': (el) => folderMenu(el, el.dataset.folder),
   'turn-into': (el) => { turnInto(turnView, el.dataset.type); turnView.focus(); },
   'delete-block': () => deleteBlock(turnView, turnPos),
+  'board-text': () => turnView.nodeDOM(turnPos)?.querySelector('.preview-toggle-button')?.click(), // Crepe's own (hidden) Edit/Hide toggle
   settings: () => openSettings(),
   'close-settings': () => settingsDialog.close(),
   'settings-section': (el) => { settingsSection = el.dataset.section; renderSettingsDialog(); },

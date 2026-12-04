@@ -73,7 +73,7 @@ const strings = {
     // Boards
     newBoard: 'Neues Board', inlineBoard: 'Board', colTodo: 'Offen', colDoing: 'In Arbeit', colDone: 'Erledigt',
     addCard: 'Karte hinzufügen', addColumn: 'Spalte hinzufügen', cardTitle: 'Titel der Karte …', columnTitle: 'Name der Spalte …',
-    details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen', deleteBlock: 'Löschen', openTodosHint: (n) => `${n} ${n === 1 ? 'offenes TODO' : 'offene TODOs'}`,
+    details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen', deleteBlock: 'Löschen', editAsText: 'Als Text bearbeiten', showAsBoard: 'Als Board anzeigen', openTodosHint: (n) => `${n} ${n === 1 ? 'offenes TODO' : 'offene TODOs'}`,
     update: 'Update', updating: 'Wird installiert …', updateHint: (v) => `Mardow ${v} installieren – startet danach neu`, updateFailed: (e) => `Das Update ist fehlgeschlagen: ${e}`,
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
   },
@@ -149,7 +149,7 @@ const strings = {
     advanced: 'Advanced', codeBlock: 'Code', table: 'Table',
     newBoard: 'New board', inlineBoard: 'Board', colTodo: 'To do', colDoing: 'Doing', colDone: 'Done',
     addCard: 'Add a card', addColumn: 'Add a column', cardTitle: 'Card title…', columnTitle: 'Column name…',
-    details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card', deleteBlock: 'Delete', openTodosHint: (n) => `${n} open ${n === 1 ? 'to-do' : 'to-dos'}`,
+    details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card', deleteBlock: 'Delete', editAsText: 'Edit as text', showAsBoard: 'Show as board', openTodosHint: (n) => `${n} open ${n === 1 ? 'to-do' : 'to-dos'}`,
     update: 'Update', updating: 'Installing …', updateHint: (v) => `Install Mardow ${v} – restarts afterwards`, updateFailed: (e) => `The update failed: ${e}`,
     deleteColumn: 'Delete column', deleteColumnConfirm: (n, c) => `Delete column “${n}” with ${c} ${c === 1 ? 'card' : 'cards'}?`, more: 'More',
   },
