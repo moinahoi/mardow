@@ -10,7 +10,7 @@ Screenshots (vorher/nachher) liegen lokal in `screenshots/` (nicht eingecheckt),
 |---|-------------|--------|--------|-------|
 | 1 | Bug: Wird ein Call-Out gelöscht, bleibt die Einrückung erhalten | ✅ | s. Log | Call-out-Text (samt Emoji) gelöscht → das leere Zitat wird aufgelöst, normale Zeile ohne Einrückung. Zusätzlich: Backspace am Anfang eines Zitats/Call-outs macht daraus normalen Text (wie bei Listen). Bilder: `01-callout-loeschen-vorher/nachher.png`, `01-callout-backspace-nachher.png` |
 | – | Bug: Checkbox-Rendering bei Neuladen einer Notiz am Ende gestört | ☑️ | e525a1e | vor dieser Runde erledigt (v0.2.5) |
-| 2 | Bug: Inline-Board kann nicht gelöscht werden (jedes Element?) | ⬜ | | |
+| 2 | Bug: Inline-Board kann nicht gelöscht werden (jedes Element?) | ✅ | s. Log | Klick auf den Griff (⠿) zeigt jetzt bei **jedem** Block „Löschen“ (unter „Umwandeln in …“). Inline-Board, Tabelle, Trennlinie bekamen vorher gar kein Menü – jetzt nur „Löschen“. Ein einzelner Listeneintrag nimmt seine Liste mit. Bilder: `02-inline-board-loeschen-vorher.png`, `…-nachher-menue.png`, `…-nachher.png` |
 | 3 | Inline-Board soll keine Language-Auswahl haben | ⬜ | | |
 | 4 | Cooler Update-Button neben „Hello!“ statt im Menü | ⬜ | | |
 | 5 | Nach Updates auch im laufenden Betrieb täglich suchen | ⬜ | | |

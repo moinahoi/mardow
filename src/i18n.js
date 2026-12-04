@@ -72,7 +72,7 @@ const strings = {
     // Boards
     newBoard: 'Neues Board', inlineBoard: 'Board', colTodo: 'Offen', colDoing: 'In Arbeit', colDone: 'Erledigt',
     addCard: 'Karte hinzufügen', addColumn: 'Spalte hinzufügen', cardTitle: 'Titel der Karte …', columnTitle: 'Name der Spalte …',
-    details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen',
+    details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen', deleteBlock: 'Löschen',
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
   },
   en: {
@@ -146,7 +146,7 @@ const strings = {
     advanced: 'Advanced', codeBlock: 'Code', table: 'Table',
     newBoard: 'New board', inlineBoard: 'Board', colTodo: 'To do', colDoing: 'Doing', colDone: 'Done',
     addCard: 'Add a card', addColumn: 'Add a column', cardTitle: 'Card title…', columnTitle: 'Column name…',
-    details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card',
+    details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card', deleteBlock: 'Delete',
     deleteColumn: 'Delete column', deleteColumnConfirm: (n, c) => `Delete column “${n}” with ${c} ${c === 1 ? 'card' : 'cards'}?`, more: 'More',
   },
 };

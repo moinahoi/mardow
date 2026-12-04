@@ -10,6 +10,7 @@ const lines = thin('<path d="M6 10h12M6 14h12"/>');
 const align = (a, b) => thin(`<path d="M4 6h16M${a} 10h10M4 14h16M${b} 18h10"/>`);
 
 export const slashIcons = {
+  trash,
   text: thin('<path d="M5 6h14M12 6v13M9.5 19h5"/>'),
   h1: heading('<path d="M16.5 9.5 19 8v10"/>'),
   h2: heading('<path d="M16 10a2.5 2.5 0 0 1 5 0c0 1.4-1 2.3-2.4 3.6L16 18h5"/>'),

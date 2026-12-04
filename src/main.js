@@ -408,20 +408,39 @@ function handleAtLeftEdge({ active, editorDom }) {
   return { x: left, y: r.top, left, top: r.top, right: left + r.width, bottom: r.bottom, width: r.width, height: r.height };
 }
 
-// A click on the six-dot handle (no drag) opens "turn into" for that line; holding and dragging still moves it.
+// A click on the six-dot handle (no drag) opens "turn into" and "delete" for that block; holding and dragging still moves it.
+// Blocks without a text line (inline board, table, divider) only get "delete".
 let turnView = null;
+let turnPos = null; // block under the handle when the menu opened
 window.addEventListener('click', (e) => {
   const handle = e.target.closest?.('.milkdown-block-handle .operation-item:last-child');
   const view = handle && handleBlock && [...plusViews].find((v) => v.dom.contains(handleBlock.el));
   if (!view) return;
   e.stopPropagation(); // the app's own click handler would close the menu right away
-  if (!selectBlock(view, handleBlock.$pos.pos)) return;
   turnView = view;
-  const cur = currentType(view.state);
+  turnPos = handleBlock.$pos.pos;
+  const node = view.state.doc.nodeAt(turnPos);
+  const textual = !(node?.type.name === 'code_block' && node.attrs.language === 'board') && selectBlock(view, turnPos);
+  const cur = textual && currentType(view.state);
   const label = { text: t.text, h1: t.heading(1), h2: t.heading(2), h3: t.heading(3), quote: t.quote, bullet: t.bulletList, ordered: t.orderedList, task: t.taskList, code: t.codeBlock };
   const icons = { ...si, bullet: si.bulletList, ordered: si.orderedList, task: si.taskList, code: si.codeBlock };
-  openMenu(handle, TYPES.map((k) => `<button class="item with-icon ${k === cur ? 'current' : ''}" data-action="turn-into" data-type="${k}">${icons[k]}<span>${esc(label[k])}</span></button>`).join(''));
+  const turn = textual ? TYPES.map((k) => `<button class="item with-icon ${k === cur ? 'current' : ''}" data-action="turn-into" data-type="${k}">${icons[k]}<span>${esc(label[k])}</span></button>`).join('') + '<hr>' : '';
+  openMenu(handle, `${turn}<button class="item with-icon danger" data-action="delete-block">${si.trash}<span>${esc(t.deleteBlock)}</span></button>`);
 }, true);
+
+// Removes the block at pos; an only child takes its wrapper (list, quote) along, so no empty list is left behind.
+function deleteBlock(view, pos) {
+  const { doc } = view.state;
+  const node = doc.nodeAt(pos);
+  if (!node) return;
+  const $pos = doc.resolve(pos);
+  let d = $pos.depth;
+  while (d > 0 && $pos.node(d).childCount === 1) d--;
+  const [from, to] = d === $pos.depth ? [pos, pos + node.nodeSize] : [$pos.before(d + 1), $pos.after(d + 1)];
+  const tr = view.state.tr.delete(from, to);
+  view.dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(from, tr.doc.content.size)))).scrollIntoView());
+  view.focus();
+}
 
 // Shared by the note editor and the card-details editor.
 function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
@@ -1048,6 +1067,7 @@ const actions = {
   'note-menu': (el) => noteMenu(el, el.dataset.path),
   'folder-menu': (el) => folderMenu(el, el.dataset.folder),
   'turn-into': (el) => { turnInto(turnView, el.dataset.type); turnView.focus(); },
+  'delete-block': () => deleteBlock(turnView, turnPos),
   settings: () => openSettings(),
   'close-settings': () => settingsDialog.close(),
   'settings-section': (el) => { settingsSection = el.dataset.section; renderSettingsDialog(); },
