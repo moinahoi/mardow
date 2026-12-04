@@ -39,6 +39,20 @@ Offen / nicht geprüft:
 |---|-------------|--------|--------|-------|
 | 9 | Erinnerung: Schnellauswahl schließt das Popup direkt | ✅ | 7c9e0c3 | Klick auf eine Schnellwahl-Kachel speichert sofort (mit der bis dahin gewählten Wiederholung) und schließt das Popup. Bilder: `09-schnellwahl-vorher/nachher.png` |
 | 10 | Bug: Call-out per „/“ bleibt leer | ✅ | b919296 | Ursache war die Korrektur aus #1: Sie hob jedes frisch eingefügte leere Zitat wieder auf (Fehler „reading 'before'“). Greift jetzt nur, wenn vorher ein Call-out da war. Bilder: `10-callout-slash-vorher/nachher.png` |
-| 11 | Inline-Board: ruhigere Darstellung, ohne Copy/Edit oben rechts | ✅ | (dieser) | Das Board sitzt bündig im Text: kein grauer Codeblock-Rahmen, keine Sprach-/Copy/Edit-Leiste mehr. Die Textansicht steckt jetzt im ⠿-Menü des Blocks („Als Text bearbeiten“ / „Als Board anzeigen“). Ist der Block markiert, zeigt er einen weichen Ring statt des harten violetten Rahmens, ohne Texthervorhebung. Bilder: `11-inline-board-vorher.png`, `…-nachher.png`, `…-nachher-menue.png`, `…-nachher-textansicht.png` |
+| 11 | Inline-Board: ruhigere Darstellung, ohne Copy/Edit oben rechts | ✅ | 2a893ac | Das Board sitzt bündig im Text: kein grauer Codeblock-Rahmen, keine Sprach-/Copy/Edit-Leiste mehr. Die Textansicht steckt jetzt im ⠿-Menü des Blocks („Als Text bearbeiten“ / „Als Board anzeigen“). Ist der Block markiert, zeigt er einen weichen Ring statt des harten violetten Rahmens, ohne Texthervorhebung. Bilder: `11-inline-board-vorher.png`, `…-nachher.png`, `…-nachher-menue.png`, `…-nachher-textansicht.png` |
 | 12 | Seite breiter, damit 3 Board-Spalten gut passen | ✅ | b593035 | Textspalte von 760 auf 900 px (Text 640 → 780 px), eine Variable `--page` für Titel, Infozeile, Text, TODO-Box und Home. Drei Inline-Board-Spalten passen ganz. Bilder bei 1512 px Fensterbreite (MacBook 14"): `12-seitenbreite-vorher/nachher.png` |
 | 13 | Board + Inline-Board: „Spalte hinzufügen“ nur als + auf schmalem Balken | ✅ | 5534b9d | Schmaler gestrichelter Balken (28 px) neben den Spaltenköpfen, nur „+“; Text „Spalte hinzufügen“ als Tooltip. Hinzufügen geprüft. Bilder: `13-spalte-hinzufuegen-vorher.png`, `…-nachher.png`, `…-nachher-inline.png` |
+
+## Abschluss-Review Runde 2
+
+Alle Szenarien wurden auf einem frischen Test-Vault bei 1512 × 900 px (MacBook 14") neu durchgespielt:
+
+- **#9** Schnellwahl „Morgen 9:00“ mit „Werktags“: Die Erinnerung ist gespeichert (Infozeile „05.12.2026, 09:00 · Werktags“), das Popup ist zu.
+- **#10** „/“ → Call-out: Es entsteht „💡 Neuer Hinweis“. Die Korrektur aus #1 (Enter auf leerer Zeile verlässt das Call-out) funktioniert weiter.
+- **#11** Das Inline-Board sitzt ohne Rahmen und ohne Copy/Edit-Leiste im Text. Über das ⠿-Menü gelangt man in die Textansicht und wieder zurück. Löschen über ⠿ funktioniert weiterhin.
+- **#12** Drei Inline-Spalten plus der „+“-Balken passen in die Textspalte.
+- **#13** Der „+“-Balken auf Board-Notiz und Inline-Board legt eine Spalte an (`## Review`).
+- **Runde-1-Regression** (Call-out verlassen, Board löschen, offene TODOs): unverändert in Ordnung.
+- **JS-Tests** (board, plaintext, links, reminders, tasks): grün.
+- **`cargo test`:** Der Rust-Test scheitert weiterhin nur am Papierkorb-Schritt, weil diese Umgebung keine Apple Events an den Finder senden darf. Das ist kein Code-Fehler.
+
