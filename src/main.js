@@ -340,7 +340,8 @@ const callouts = $prose(() => new Plugin({
     if ($from.depth < 2 || $from.parent.content.size || $from.node(-1).type.name !== 'blockquote' || $from.node(-1).childCount !== 1) return null;
     const was = old.selection.$from;
     const wasCallout = was.depth >= 2 && was.node(-1).type.name === 'blockquote' && calloutStart.test(was.node(-1).firstChild.textContent);
-    const range = wasCallout && $from.blockRange();
+    if (!wasCallout) return null;
+    const range = $from.blockRange();
     const target = range && liftTarget(range);
     return target == null ? null : state.tr.lift(range, target);
   },

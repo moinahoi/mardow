@@ -32,3 +32,13 @@ Offen / nicht geprüft:
 - Manuelles „Nach Updates suchen …“ gibt es nicht mehr (ersetzt durch Knopf + tägliche Prüfung).
 - `npm run dist`: `Mardow.app` gebaut; das Signieren des Update-Archivs scheiterte, weil `~/.tauri/mardow.key` auf diesem Rechner fehlt (auch `npm run release` braucht ihn).
 
+
+# Runde 2 – Feedback
+
+| # | Anforderung | Status | Commit | Notiz |
+|---|-------------|--------|--------|-------|
+| 9 | Erinnerung: Schnellauswahl schließt das Popup direkt | ⬜ | | |
+| 10 | Bug: Call-out per „/“ bleibt leer | ✅ | (dieser) | Ursache war die Korrektur aus #1: Sie hob jedes frisch eingefügte leere Zitat wieder auf (Fehler „reading 'before'“). Greift jetzt nur, wenn vorher ein Call-out da war. Bilder: `10-callout-slash-vorher/nachher.png` |
+| 11 | Inline-Board: ruhigere Darstellung, ohne Copy/Edit oben rechts | ⬜ | | |
+| 12 | Seite breiter, damit 3 Board-Spalten gut passen | ⬜ | | |
+| 13 | Board + Inline-Board: „Spalte hinzufügen“ nur als + auf schmalem Balken | ⬜ | | |
