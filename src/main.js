@@ -806,13 +806,12 @@ function reminderMenu(anchor, path) {
     </div>
   </form>`);
 }
-// A quick pick fills in the date; Save still confirms (no data-action: a click there must not close the menu).
+// A quick pick saves right away (with the repeat chosen so far) and closes the popup.
 $('#menu').addEventListener('click', (e) => {
   const pick = e.target.closest('.quick-pick');
   if (!pick) return;
-  const form = pick.form;
-  form.at.value = pick.dataset.at;
-  form.querySelectorAll('.quick-pick').forEach((b) => b.classList.toggle('picked', b === pick));
+  pick.form.at.value = pick.dataset.at;
+  pick.form.requestSubmit();
 });
 
 $('#menu').addEventListener('submit', async (e) => {

@@ -260,7 +260,6 @@ button.todo-head:hover { color: var(--text); }
 .quick-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; text-align: left; }
 .quick-pick small { color: var(--muted); font-size: 11px; }
 .quick-pick:hover { border-color: color-mix(in srgb, var(--violet) 55%, var(--line)); }
-.quick-pick.picked { border-color: var(--violet); background: var(--tint); }
 .reminder-form input[type="datetime-local"] { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); outline: none; }
 .reminder-form input[type="datetime-local"]:focus { border-color: var(--violet); }
 .segmented.repeat { display: flex; }
