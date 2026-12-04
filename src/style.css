@@ -226,6 +226,13 @@ body.file-drag::after { content: ''; position: fixed; inset: 6px; z-index: 200; 
   padding: 10px 14px 8px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--side) 70%, transparent); }
 .todo-head { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
 .todo-head svg { width: 15px; height: 15px; }
+button.todo-head { width: 100%; text-align: left; }
+button.todo-head:hover { color: var(--text); }
+.todo-head .chev { display: grid; margin-left: -3px; }
+.todo-head .chev svg { width: 13px; height: 13px; transition: transform 0.15s; }
+.todo-head[aria-expanded="true"] .chev svg { transform: rotate(90deg); }
+.todo-box.collapsed { padding-bottom: 4px; }
+.todo-box.collapsed .todo-head { padding-bottom: 4px; }
 .todo-count { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .todo-box ul { margin: 0; padding: 0; list-style: none; }
 .todo-box li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }

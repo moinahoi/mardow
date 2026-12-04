@@ -85,7 +85,7 @@ mardow: board
 - Tabellen legst du über `/` › Erweitert › Tabelle an. Markdown-Tabellen aus Dateien werden als Tabelle angezeigt.
 - **Call-out:** `/Call-out` legt eine farbige Box an. In der Datei ist das ein Zitat, das mit einem Emoji beginnt (`> 💡 Text`).
 - **Inline-Board:** `/Board` legt ein Board mitten in der Notiz an, gespeichert als ```` ```board ````-Code-Block (Spalten `##`, Karten `-`).
-- **TODO-Übersicht:** `…` an einer Notiz › „TODO-Übersicht anzeigen“ blendet über dem Text eine Box mit allen Checkboxen der Notiz ein.
+- **TODO-Übersicht:** Hat eine Notiz Checkboxen, steht über dem Text eine zugeklappte Box „TODOs 1/4“. Ein Klick klappt sie auf (alle Checkboxen der Notiz, abhaken und hinspringen per Klick); Mardow merkt sich das pro Notiz.
 - **Erinnerung:** `…` an einer Notiz › „Erinnerung …“ setzt Datum und Uhrzeit (Schnellwahl: in einer Stunde, heute Abend, morgen früh, nächste Woche), einmalig, täglich, werktags oder wöchentlich. Mardow zeigt sie als macOS-Mitteilung im Stil „Hinweis“ (bleibt stehen, bis man sie wegklickt) und unten rechts im Fenster, bis man sie öffnet oder schließt – solange die App läuft; verpasste kommen beim nächsten Start einmal.
 
 ## Wie die Dateien aussehen

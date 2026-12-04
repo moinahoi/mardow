@@ -44,7 +44,7 @@ pub struct Note {
     pub important: bool,
     /// Kanban board (frontmatter `mardow: board`), shown as a board instead of the text editor.
     pub board: bool,
-    /// Shows the summary of its checkboxes above the text.
+    /// Its summary of checkboxes above the text is expanded (shown collapsed otherwise).
     pub todos: bool,
     /// Open checkboxes outside code blocks, marked in the sidebar (0 for boards).
     #[serde(rename = "openTodos")]

@@ -565,7 +565,7 @@ async function mountEditor(markdown) {
   renderTodos();
 }
 
-// ---------- TODO summary: the note's checkboxes collected above the text (per note, from the note menu) ----------
+// ---------- TODO summary: a note's checkboxes collected above the text; collapsed unless opened for that note ----------
 const editorView = () => crepe?.editor.action((ctx) => ctx.get(editorViewCtx));
 function noteTodos(view) {
   const items = [];
@@ -577,15 +577,18 @@ function noteTodos(view) {
 function renderTodos() {
   const box = $('#todos');
   const note = allNotes().find((n) => n.path === state.current);
-  const view = note?.todos && !boardView.active ? editorView() : null;
+  const view = note && !boardView.active ? editorView() : null;
   const items = view ? noteTodos(view) : [];
-  box.hidden = !view;
-  if (!view) return void (box.innerHTML = '');
+  box.hidden = !items.length;
+  if (!items.length) return void (box.innerHTML = '');
+  const open = !!note.todos; // the per-note setting is whether it's expanded
   const done = items.filter((i) => i.checked).length;
-  box.innerHTML = `<div class="todo-head">${si.taskList}<span>${esc(t.todos)}</span><span class="todo-count">${done}/${items.length}</span></div>
-    ${items.length ? `<ul>${items.map((i) => `<li class="${i.checked ? 'done' : ''}">
+  box.classList.toggle('collapsed', !open);
+  box.innerHTML = `<button class="todo-head" data-action="todos" data-path="${esc(note.path)}" aria-expanded="${open}" title="${esc(open ? t.collapse : t.expand)}">
+      <i class="chev">${icon.chevron}</i>${si.taskList}<span>${esc(t.todos)}</span><span class="todo-count">${done}/${items.length}</span></button>
+    ${open ? `<ul>${items.map((i) => `<li class="${i.checked ? 'done' : ''}">
       <button class="todo-check" data-action="todo-toggle" data-pos="${i.pos}" aria-pressed="${i.checked}" aria-label="${esc(i.text)}">${i.checked ? icon.check : ''}</button>
-      <span data-action="todo-jump" data-pos="${i.pos}">${esc(i.text) || '&nbsp;'}</span></li>`).join('')}</ul>` : `<p class="todo-empty">${esc(t.noTodos)}</p>`}`;
+      <span data-action="todo-jump" data-pos="${i.pos}">${esc(i.text) || '&nbsp;'}</span></li>`).join('')}</ul>` : ''}`;
 }
 
 function showDoc(visible) {
@@ -991,7 +994,6 @@ function noteMenu(anchor, path) {
   }
   const note = allNotes().find((n) => n.path === path);
   openMenu(anchor, item('pin', note?.pinned ? t.unpin : t.pin, data) + item('important', note?.important ? t.unmarkImportant : t.markImportant, data)
-    + (note?.board ? '' : item('todos', note?.todos ? t.hideTodos : t.showTodos, data))
     + item('reminder-menu', note?.reminder ? t.editReminder : t.setReminder, data)
     + item('archive', t.archiveNote, data) + '<hr>' + item('delete-note', t.delete, data, 'danger'));
 }
