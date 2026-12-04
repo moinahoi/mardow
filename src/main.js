@@ -378,6 +378,7 @@ function mountInlineBoards() {
     const at = codeBlockOf(el);
     if (!at) continue;
     el.dataset.mounted = '';
+    el.closest('.milkdown-code-block')?.classList.add('board-block'); // style.css hides its language picker
     const bv = makeBoardView(el, (md) => {
       const cur = codeBlockOf(el);
       if (!cur) return;
