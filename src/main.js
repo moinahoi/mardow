@@ -50,6 +50,7 @@ const icon = {
   board: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
   wrap: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M4 18h5"/><path d="m15 16-2 2 2 2"/></svg>',
   file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
   gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
 };
 
@@ -720,6 +721,26 @@ async function onExternalChange() {
   }
 }
 
+// ---------- Updates (desktop app): looked for at start; a button next to "Hello!" installs the new version ----------
+const tauri = window.__TAURI_INTERNALS__;
+let updateVersion = null;
+function renderUpdateBtn(busy = false) {
+  const btn = $('#update-btn');
+  btn.hidden = !updateVersion;
+  btn.disabled = busy;
+  btn.classList.toggle('busy', busy);
+  btn.innerHTML = `${icon.download}<span>${esc(busy ? t.updating : t.update)}</span>`;
+  btn.title = updateVersion ? t.updateHint(updateVersion) : '';
+}
+async function checkUpdate() {
+  if (!tauri) return;
+  try {
+    updateVersion = await tauri.invoke('check_update');
+  } catch (err) { console.error('update check failed:', err); }
+  renderUpdateBtn();
+}
+setTimeout(checkUpdate, 3e3); // let the window settle first
+
 // ---------- Sidebar ----------
 // Archived notes older than the set number of days go to the Trash; runs when a notes folder is opened and when the setting changes.
 async function purgeArchive() {
@@ -971,8 +992,7 @@ function openSettings() {
   renderSettingsDialog();
   if (!settingsDialog.open) settingsDialog.showModal();
 }
-window.mardowOpenSettings = openSettings;
-window.mardowFlush = flush; // called by the desktop app right before it restarts for an update // called by the native menu (Mardow › Settings…, ⌘,)
+window.mardowOpenSettings = openSettings; // called by the native menu (Mardow › Settings…, ⌘,)
 
 async function saveSetting(key, value) {
   state.cfg = await api('PUT', '/api/config', { [key]: value });
@@ -1147,6 +1167,16 @@ const actions = {
     await loadTree();
   },
   'reveal-vault': () => api('POST', '/api/reveal-vault', {}),
+  'install-update': async () => {
+    renderUpdateBtn(true);
+    try {
+      await flush(); // the app restarts right after installing
+      await tauri.invoke('install_update');
+    } catch (err) {
+      renderUpdateBtn();
+      throw new Error(t.updateFailed(err));
+    }
+  },
   'new-board': (el) => newNote(el.dataset.folder ?? state.activeFolder, newBoard([t.colTodo, t.colDoing, t.colDone]), t.newBoard),
   'rename-col': (el) => activeBoard.editColumn(Number(el.dataset.col)),
   'delete-col': (el) => {
@@ -1481,6 +1511,7 @@ function applyLang() {
   resizer.setAttribute('aria-label', t.resizeSidebar);
   resizer.title = t.resizeSidebarHint;
   $('#settings-btn').title = `${t.settings} (${key(',')})`;
+  renderUpdateBtn();
   renderHome().catch(toast);
   $('#welcome').innerHTML = `<h1>${esc(t.welcome)}</h1><p>${esc(t.welcomeText)}</p>
     <button class="primary" data-action="pick-vault">${esc(t.pickFolder)}</button>

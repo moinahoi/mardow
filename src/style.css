@@ -87,6 +87,18 @@ body.file-drag::after { content: ''; position: fixed; inset: 6px; z-index: 200; 
 .hello { font: 700 34px/1.1 Geist, -apple-system, sans-serif; letter-spacing: -0.025em;
   background: linear-gradient(100deg, var(--violet), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .side-top .settings-btn { margin-left: 10px; }
+/* Update available: a thin pill with the accent gradient as its border, next to "Hello!". */
+.side-head { display: flex; align-items: center; gap: 10px; }
+.update-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px 3px 7px; border: 1px solid transparent; border-radius: 999px;
+  background: linear-gradient(var(--side), var(--side)) padding-box, var(--gradient) border-box; color: var(--violet); font-size: 12px; font-weight: 500; white-space: nowrap; min-width: 0; }
+.update-btn span { overflow: hidden; text-overflow: ellipsis; }
+.update-btn[hidden] { display: none; }
+.update-btn svg { width: 14px; height: 14px; stroke-width: 1.6; }
+.update-btn:hover { background: linear-gradient(color-mix(in srgb, var(--violet) 8%, var(--side)), color-mix(in srgb, var(--violet) 8%, var(--side))) padding-box, var(--gradient) border-box; }
+.update-btn:not(.busy) svg { animation: update-nudge 2.4s ease-in-out infinite; }
+.update-btn.busy { opacity: 0.7; cursor: progress; }
+@keyframes update-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(2px); } 90% { transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .update-btn svg { animation: none !important; } }
 .search-wrap { padding: 0 10px 8px; }
 #search {
   width: 100%;

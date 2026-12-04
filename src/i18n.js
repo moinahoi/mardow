@@ -73,6 +73,7 @@ const strings = {
     newBoard: 'Neues Board', inlineBoard: 'Board', colTodo: 'Offen', colDoing: 'In Arbeit', colDone: 'Erledigt',
     addCard: 'Karte hinzufügen', addColumn: 'Spalte hinzufügen', cardTitle: 'Titel der Karte …', columnTitle: 'Name der Spalte …',
     details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen', deleteBlock: 'Löschen',
+    update: 'Update', updating: 'Wird installiert …', updateHint: (v) => `Mardow ${v} installieren – startet danach neu`, updateFailed: (e) => `Das Update ist fehlgeschlagen: ${e}`,
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
   },
   en: {
@@ -147,6 +148,7 @@ const strings = {
     newBoard: 'New board', inlineBoard: 'Board', colTodo: 'To do', colDoing: 'Doing', colDone: 'Done',
     addCard: 'Add a card', addColumn: 'Add a column', cardTitle: 'Card title…', columnTitle: 'Column name…',
     details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card', deleteBlock: 'Delete',
+    update: 'Update', updating: 'Installing …', updateHint: (v) => `Install Mardow ${v} – restarts afterwards`, updateFailed: (e) => `The update failed: ${e}`,
     deleteColumn: 'Delete column', deleteColumnConfirm: (n, c) => `Delete column “${n}” with ${c} ${c === 1 ? 'card' : 'cards'}?`, more: 'More',
   },
 };
