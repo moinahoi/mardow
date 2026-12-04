@@ -2,7 +2,8 @@ import { Crepe } from '@milkdown/crepe';
 import { $prose, $inputRule, $remark } from '@milkdown/kit/utils';
 import { remarkStringifyOptionsCtx, editorViewOptionsCtx, editorViewCtx, commandsCtx } from '@milkdown/kit/core';
 import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark';
-import { setBlockType, wrapIn } from '@milkdown/kit/prose/commands';
+import { setBlockType, wrapIn, lift } from '@milkdown/kit/prose/commands';
+import { liftTarget } from '@milkdown/kit/prose/transform';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { Plugin, PluginKey, TextSelection, AllSelection } from '@milkdown/kit/prose/state';
@@ -304,13 +305,15 @@ const uncheckNewItem = $prose(() => new Plugin({
 }));
 
 // Backspace at the start of a list item outdents it (Notion-like): a top-level checkbox or bullet becomes plain text.
-// ProseMirror's default joined the line into the item above as an indented paragraph.
+// ProseMirror's default joined the line into the item above as an indented paragraph. Same for a quote or call-out.
 function backspaceOutdents(view, e) {
   if (e.key !== 'Backspace' || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return false;
   const { $from, empty } = view.state.selection;
   if (!empty || $from.parentOffset || $from.depth < 2) return false;
   const item = $from.node(-1);
-  if (item.type.name !== 'list_item' || $from.index(-1) !== 0) return false;
+  if ($from.index(-1) !== 0) return false;
+  if (item.type.name === 'blockquote') return lift(view.state, view.dispatch);
+  if (item.type.name !== 'list_item') return false;
   return liftListItem(item.type)(view.state, view.dispatch);
 }
 
@@ -327,6 +330,17 @@ const callouts = $prose(() => new Plugin({
       });
       return DecorationSet.create(state.doc, decos);
     },
+  },
+  // Deleting a call-out's text (emoji included) left an empty quote, an indented line without the box: unwrap it.
+  appendTransaction(trs, old, state) {
+    if (!trs.some((tr) => tr.docChanged)) return null;
+    const { $from } = state.selection;
+    if ($from.depth < 2 || $from.parent.content.size || $from.node(-1).type.name !== 'blockquote' || $from.node(-1).childCount !== 1) return null;
+    const was = old.selection.$from;
+    const wasCallout = was.depth >= 2 && was.node(-1).type.name === 'blockquote' && calloutStart.test(was.node(-1).firstChild.textContent);
+    const range = wasCallout && $from.blockRange();
+    const target = range && liftTarget(range);
+    return target == null ? null : state.tr.lift(range, target);
   },
 }));
 function insertCallout(ctx) {
