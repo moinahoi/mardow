@@ -721,9 +721,10 @@ async function onExternalChange() {
   }
 }
 
-// ---------- Updates (desktop app): looked for at start; a button next to "Hello!" installs the new version ----------
+// ---------- Updates (desktop app): looked for at start and daily; a button next to "Hello!" installs the new version ----------
 const tauri = window.__TAURI_INTERNALS__;
 let updateVersion = null;
+let updateCheckedAt = 0;
 function renderUpdateBtn(busy = false) {
   const btn = $('#update-btn');
   btn.hidden = !updateVersion;
@@ -733,13 +734,15 @@ function renderUpdateBtn(busy = false) {
   btn.title = updateVersion ? t.updateHint(updateVersion) : '';
 }
 async function checkUpdate() {
-  if (!tauri) return;
+  if (!tauri || Date.now() - updateCheckedAt < 864e5) return;
   try {
     updateVersion = await tauri.invoke('check_update');
+    updateCheckedAt = Date.now(); // a failed check (offline) is tried again an hour later
   } catch (err) { console.error('update check failed:', err); }
   renderUpdateBtn();
 }
 setTimeout(checkUpdate, 3e3); // let the window settle first
+setInterval(checkUpdate, 36e5); // an hourly look at the clock: a sleeping Mac pauses timers, a 24 h interval would drift
 
 // ---------- Sidebar ----------
 // Archived notes older than the set number of days go to the Trash; runs when a notes folder is opened and when the setting changes.

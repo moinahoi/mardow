@@ -123,7 +123,7 @@ Das Skript zeigt, was rausgeht (neue Version, offene Änderungen, Commits seit d
 
 Optionen stehen immer hinter `--`, sonst nimmt npm sie selbst.
 
-[scripts/release.sh](scripts/release.sh) committet zuerst offene Änderungen mit deiner Nachricht. Dann setzt es die Version (package.json, tauri.conf.json, Cargo.toml), führt `npm test` und `npm run dist` aus und packt `Mardow.app` als `Mardow-<version>-macos-<arch>.zip`. Danach entstehen der Commit „Release v<version>“ und der Tag `v<version>`. Beide werden nach `origin` gepusht. Zum Schluss legt das Skript ein GitHub-Release an, mit automatisch erzeugten Release-Notes und drei Anhängen: der ZIP-Datei, dem signierten Update-Archiv `Mardow-<version>-macos-<arch>.app.tar.gz` und `latest.json`. Am Ende wartet es, bis der öffentliche Update-Feed die neue Version meldet. Ab dann zeigen installierte Mardow-Versionen den Update-Knopf (beim nächsten Start).
+[scripts/release.sh](scripts/release.sh) committet zuerst offene Änderungen mit deiner Nachricht. Dann setzt es die Version (package.json, tauri.conf.json, Cargo.toml), führt `npm test` und `npm run dist` aus und packt `Mardow.app` als `Mardow-<version>-macos-<arch>.zip`. Danach entstehen der Commit „Release v<version>“ und der Tag `v<version>`. Beide werden nach `origin` gepusht. Zum Schluss legt das Skript ein GitHub-Release an, mit automatisch erzeugten Release-Notes und drei Anhängen: der ZIP-Datei, dem signierten Update-Archiv `Mardow-<version>-macos-<arch>.app.tar.gz` und `latest.json`. Am Ende wartet es, bis der öffentliche Update-Feed die neue Version meldet. Ab dann zeigen installierte Mardow-Versionen den Update-Knopf (beim Start oder spätestens am nächsten Tag).
 
 Voraussetzungen: ein `origin`-Remote auf GitHub, ein angemeldetes `gh` (`gh auth login`) und der Update-Schlüssel `~/.tauri/mardow.key`. Das Skript prüft alles vorher und bricht ab, bevor es eine Datei ändert. Eine Version, die älter als die aktuelle ist, lehnt es ab.
 
@@ -131,7 +131,7 @@ Die App ist nur behelfsmäßig signiert und nicht notarisiert. Auf einem anderen
 
 ## Updates
 
-Mardow prüft drei Sekunden nach dem Start ob es auf GitHub ein neueres Release gibt. Gibt es eins, erscheint neben „Hello!“ ein „Update“-Knopf. Ein Klick speichert die offene Notiz, lädt das Update, ersetzt die App und startet sie neu.
+Mardow prüft drei Sekunden nach dem Start und danach täglich (auch wenn die App durchläuft), ob es auf GitHub ein neueres Release gibt. Gibt es eins, erscheint neben „Hello!“ ein „Update“-Knopf. Ein Klick speichert die offene Notiz, lädt das Update, ersetzt die App und startet sie neu.
 
 - Die App liest `https://github.com/moinahoi/mardow/releases/latest/download/latest.json`. Deshalb muss das Repo öffentlich sein.
 - Jedes Update ist mit `~/.tauri/mardow.key` signiert. Die App prüft die Signatur gegen den öffentlichen Schlüssel in `tauri.conf.json` und installiert nichts ohne gültige Signatur.
