@@ -46,6 +46,9 @@ pub struct Note {
     pub board: bool,
     /// Shows the summary of its checkboxes above the text.
     pub todos: bool,
+    /// Open checkboxes outside code blocks, marked in the sidebar (0 for boards).
+    #[serde(rename = "openTodos")]
+    pub open_todos: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reminder: Option<Reminder>,
     /// When the note was archived (ms); archived notes are listed in `Tree::archive` only.
@@ -72,11 +75,14 @@ fn split_frontmatter(text: &str) -> (&str, bool) {
     (&rest[end + 5..], board)
 }
 
-fn is_board(path: &Path) -> bool {
-    use std::io::Read;
-    let mut head = [0u8; 256];
-    let n = fs::File::open(path).and_then(|mut f| f.read(&mut head)).unwrap_or(0);
-    split_frontmatter(&String::from_utf8_lossy(&head[..n])).1
+/// Whether the file is a board, and its open checkboxes.
+// shortcut: reads every note on each tree load like `search`; fine for a few thousand notes, cache by mtime beyond that.
+fn scan(path: &Path) -> (bool, usize) {
+    let text = String::from_utf8_lossy(&fs::read(path).unwrap_or_default()).into_owned();
+    if split_frontmatter(&text).1 {
+        return (true, 0);
+    }
+    (false, prose_lines(&text).filter(|(_, l)| open_task(l).is_some()).count())
 }
 
 #[derive(Serialize)]
@@ -243,11 +249,13 @@ fn list_notes(vault: &Path, folder: &str, flags: &Meta) -> Result<Vec<Note>> {
         let ms = |t: std::time::SystemTime| t.duration_since(UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         let mtime = ms(meta.modified()?);
         let created = meta.created().map_or(mtime, ms);
+        let (board, open_todos) = scan(&entry.path());
         notes.push(Note {
             pinned: flags.pinned.contains(&rel),
             important: flags.important.contains(&rel),
             todos: flags.todos.contains(&rel),
-            board: is_board(&entry.path()),
+            board,
+            open_todos,
             archived: flags.archived.get(&rel).copied(),
             reminder: flags.reminders.get(&rel).cloned(),
             title: name[..name.len() - 3].to_string(),
@@ -619,7 +627,10 @@ mod tests {
         write_note(&vault, &todo, "---\nx: 1\n---\n- [ ] Eins\n- [x] Fertig\n```\n- [ ] Code\n```\n  * [ ] Zwei\n- [ ]\n").unwrap();
         let open: Vec<_> = open_todos(&vault).unwrap().into_iter().filter(|t| t.path == todo).collect();
         assert_eq!(open.iter().map(|t| (t.line, t.text.as_str())).collect::<Vec<_>>(), [(3, "Eins"), (8, "Zwei")]);
+        let in_tree = |rel: &str| tree(&vault).unwrap().root.into_iter().find(|n| n.path == rel).unwrap().open_todos;
+        assert_eq!(in_tree(&todo), 2, "the sidebar count matches");
         check_todo(&vault, &todo, 8).unwrap();
+        assert_eq!(in_tree(&todo), 1);
         assert!(read_note(&vault, &todo).unwrap().contains("  * [x] Zwei\n"));
         assert!(check_todo(&vault, &todo, 4).is_err(), "an already ticked line is refused");
 

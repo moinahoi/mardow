@@ -42,6 +42,7 @@ const icon = {
   finder: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
   folderPlus: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
   inbox: '<svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4Z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg>',
+  box: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3.5"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
@@ -867,7 +868,7 @@ function sorted(notes) {
 
 function noteRow(n, snippet) {
   return `<div class="note ${n.path === state.current ? 'active' : ''} ${n.important ? 'important' : ''}" data-action="open" data-path="${esc(n.path)}" draggable="${!snippet && !state.query && !n.archived}">
-    <span class="note-title">${n.pinned ? `<i class="pin">${icon.pin}</i>` : ''}${n.board ? `<i class="kind">${icon.board}</i>` : ''}${esc(n.title)}${n.reminder ? `<i class="bell" title="${esc(reminderLabel(n.reminder))}">${icon.bell}</i>` : ''}</span>
+    <span class="note-title">${n.pinned ? `<i class="pin">${icon.pin}</i>` : ''}${n.board ? `<i class="kind">${icon.board}</i>` : ''}${esc(n.title)}${n.openTodos && !n.archived ? `<i class="open-todos" title="${esc(t.openTodosHint(n.openTodos))}">${icon.box}${n.openTodos}</i>` : ''}${n.reminder ? `<i class="bell" title="${esc(reminderLabel(n.reminder))}">${icon.bell}</i>` : ''}</span>
     ${snippet ? `<span class="snippet">${esc(snippet)}</span>` : ''}
     <button class="icon small" data-action="note-menu" data-path="${esc(n.path)}">${icon.more}</button>
   </div>`;

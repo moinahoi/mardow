@@ -68,6 +68,7 @@ mardow: board
 
 - Oben stehen drei Symbole: neuer Ordner, neues Board und neue Notiz.
 - **Home** ganz oben zeigt die offenen Checkboxen aller Notizen (ohne Archiv und Code-Blöcke), nach Notiz gruppiert. Dort hakst du sie direkt ab.
+- **Offene TODOs in der Seitenleiste:** Hinter dem Titel einer Notiz zeigen ein kleines Kästchen und eine Zahl, wie viele Checkboxen darin noch offen sind.
 - **Inbox** sind die Notizen direkt im Notizordner, abgesetzt von den Unterordnern. Unterordner ziehst du am Kopf in eine andere Reihenfolge.
 - **Wichtig:** Über `…` an einer Notiz wählst du „Als wichtig markieren“. Die Notiz wandert dann in den rosa markierten Bereich „Wichtig“ ganz oben. Ziehst du sie wieder in einen Ordner, ist sie nicht mehr wichtig.
 - **Sortierung** (Einstellungen › Allgemein): zuletzt bearbeitet, zuletzt erstellt, alphabetisch oder manuell. Angepinnte Notizen stehen immer oben.
