@@ -37,8 +37,8 @@ Offen / nicht geprüft:
 
 | # | Anforderung | Status | Commit | Notiz |
 |---|-------------|--------|--------|-------|
-| 9 | Erinnerung: Schnellauswahl schließt das Popup direkt | ✅ | (dieser) | Klick auf eine Schnellwahl-Kachel speichert sofort (mit der bis dahin gewählten Wiederholung) und schließt das Popup. Bilder: `09-schnellwahl-vorher/nachher.png` |
+| 9 | Erinnerung: Schnellauswahl schließt das Popup direkt | ✅ | 7c9e0c3 | Klick auf eine Schnellwahl-Kachel speichert sofort (mit der bis dahin gewählten Wiederholung) und schließt das Popup. Bilder: `09-schnellwahl-vorher/nachher.png` |
 | 10 | Bug: Call-out per „/“ bleibt leer | ✅ | b919296 | Ursache war die Korrektur aus #1: Sie hob jedes frisch eingefügte leere Zitat wieder auf (Fehler „reading 'before'“). Greift jetzt nur, wenn vorher ein Call-out da war. Bilder: `10-callout-slash-vorher/nachher.png` |
 | 11 | Inline-Board: ruhigere Darstellung, ohne Copy/Edit oben rechts | ⬜ | | |
-| 12 | Seite breiter, damit 3 Board-Spalten gut passen | ⬜ | | |
+| 12 | Seite breiter, damit 3 Board-Spalten gut passen | ✅ | (dieser) | Textspalte von 760 auf 900 px (Text 640 → 780 px), eine Variable `--page` für Titel, Infozeile, Text, TODO-Box und Home. Drei Inline-Board-Spalten passen ganz. Bilder bei 1512 px Fensterbreite (MacBook 14"): `12-seitenbreite-vorher/nachher.png` |
 | 13 | Board + Inline-Board: „Spalte hinzufügen“ nur als + auf schmalem Balken | ⬜ | | |
