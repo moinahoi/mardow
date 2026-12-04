@@ -495,7 +495,7 @@ kbd {
 #doc.is-board { padding-bottom: 24px; display: flex; flex-direction: column; }
 .note .kind svg { width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; color: var(--violet); }
 .board { flex: 1; display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; padding: 0 60px 16px; overflow-x: auto; }
-.column, .add-col { flex: none; width: 272px; }
+.column { flex: none; width: 272px; }
 .column { display: flex; flex-direction: column; max-height: 100%; padding: 6px; border-radius: 12px; background: var(--side); border: 1px solid var(--line); }
 .col-head { display: flex; align-items: center; gap: 6px; padding: 4px 4px 8px 8px; cursor: grab; }
 .col-title { flex: 1; min-width: 0; font-weight: 500; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -520,7 +520,9 @@ kbd {
 .column.drop-after { box-shadow: 4px 0 0 -1px var(--violet); }
 .add-card, .add-col { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 7px 8px; border-radius: 8px; color: var(--muted); text-align: left; }
 .add-card:hover, .add-col:hover { background: var(--hover); color: var(--text); }
-.add-col { margin-top: 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; }
+/* Add column: a narrow bar next to the column heads, only a plus. */
+.add-col { flex: none; justify-content: center; width: 28px; height: 96px; margin-top: 0; padding: 0; border: 1px dashed var(--line); border-radius: 10px; }
+.add-col:hover { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); color: var(--violet); }
 .card.editing { padding: 4px; cursor: auto; }
 .inline { display: block; width: 100%; padding: 4px 6px; border: 0; border-radius: 6px; outline: 2px solid var(--violet); background: var(--bg); color: var(--text); font: inherit; resize: none; overflow: hidden; }
 .col-head .inline { font-weight: 500; }
@@ -531,7 +533,7 @@ kbd {
 .md-editor .milkdown .milkdown-code-block.board-block .language-button { display: none; }
 .md-editor .milkdown .milkdown-code-block.board-block .tools-button-group { margin-left: auto; }
 .milkdown .inline-board { margin: 4px 0 0; padding: 0 0 8px; font-size: 13px; line-height: 1.4; text-align: left; white-space: normal; }
-.inline-board .column, .inline-board .add-col { width: 220px; }
+.inline-board .column { width: 220px; }
 /* Crepe resets padding and margin of everything inside the editor; give the board its own back. */
 .milkdown .inline-board .column { padding: 6px; }
 .milkdown .inline-board .col-head { padding: 4px 4px 8px 8px; }
@@ -539,8 +541,8 @@ kbd {
 .milkdown .inline-board .card { padding: 8px 10px; }
 .milkdown .inline-board .card.editing, .milkdown .inline-board .new-col { padding: 4px; }
 .milkdown .inline-board .add-card { margin-top: 6px; padding: 7px 8px; }
-.milkdown .inline-board .add-col { padding: 10px 12px; }
 .milkdown .inline-board .inline { padding: 4px 6px; }
+.milkdown .inline-board .add-col { border: 1px dashed var(--line); }
 .milkdown .inline-board .badges { margin-top: 6px; }
 
 /* The dialog is a transparent full-window scroller and the card floats in it, so editor menus are never clipped. */

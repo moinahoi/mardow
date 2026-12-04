@@ -56,7 +56,7 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
     const addingCol = editing?.kind === 'new-col';
     host.innerHTML = board.columns.map(columnHtml).join('') + (addingCol
       ? `<div class="column new-col"><input class="inline col-input" placeholder="${esc(t.columnTitle)}" /></div>`
-      : `<button class="add-col" data-board="add-col">${ICON.plus}<span>${esc(t.addColumn)}</span></button>`);
+      : `<button class="add-col" data-board="add-col" title="${esc(t.addColumn)}" aria-label="${esc(t.addColumn)}">${ICON.plus}</button>`);
     host.scrollLeft = scroll;
     const input = host.querySelector('.inline');
     if (input) {
