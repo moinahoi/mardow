@@ -75,6 +75,10 @@ const strings = {
     addCard: 'Karte hinzufügen', addColumn: 'Spalte hinzufügen', cardTitle: 'Titel der Karte …', columnTitle: 'Name der Spalte …',
     details: 'Details', detailsPlaceholder: 'Details hinzufügen – „/“ für Befehle', deleteCard: 'Karte löschen', deleteBlock: 'Löschen', editAsText: 'Als Text bearbeiten', showAsBoard: 'Als Board anzeigen', openTodosHint: (n) => `${n} ${n === 1 ? 'offenes TODO' : 'offene TODOs'}`,
     update: 'Update', updating: 'Wird installiert …', updateHint: (v) => `Mardow ${v} installieren – startet danach neu`, updateFailed: (e) => `Das Update ist fehlgeschlagen: ${e}`,
+    due: 'Fällig',
+    importSection: 'Import', trelloImport: 'Trello-Board importieren', chooseFile: 'JSON-Datei wählen …',
+    trelloHint: (dir) => `Ziel: neues Board in der Inbox von ${dir}. In Trello: Board-Menü › Drucken, Exportieren und Teilen › Als JSON exportieren. Archivierte Listen und Karten bleiben draußen, erledigte Karten kommen in „Erledigt“.`,
+    trelloFailed: (e) => `Import fehlgeschlagen: ${e}`,
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
   },
   en: {
@@ -151,6 +155,10 @@ const strings = {
     addCard: 'Add a card', addColumn: 'Add a column', cardTitle: 'Card title…', columnTitle: 'Column name…',
     details: 'Details', detailsPlaceholder: 'Add details – “/” for commands', deleteCard: 'Delete card', deleteBlock: 'Delete', editAsText: 'Edit as text', showAsBoard: 'Show as board', openTodosHint: (n) => `${n} open ${n === 1 ? 'to-do' : 'to-dos'}`,
     update: 'Update', updating: 'Installing …', updateHint: (v) => `Install Mardow ${v} – restarts afterwards`, updateFailed: (e) => `The update failed: ${e}`,
+    due: 'Due',
+    importSection: 'Import', trelloImport: 'Import a Trello board', chooseFile: 'Choose JSON file …',
+    trelloHint: (dir) => `Target: a new board in the Inbox of ${dir}. In Trello: board menu › Print, export and share › Export as JSON. Archived lists and cards are left out, completed cards go to “Done”.`,
+    trelloFailed: (e) => `Import failed: ${e}`,
     deleteColumn: 'Delete column', deleteColumnConfirm: (n, c) => `Delete column “${n}” with ${c} ${c === 1 ? 'card' : 'cards'}?`, more: 'More',
   },
 };

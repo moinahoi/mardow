@@ -49,3 +49,15 @@ const body = boardBody(newBoard(['A', 'B']));
 assert.equal(body, '## A\n\n## B');
 assert.deepEqual(parseBoard(body).columns.map((c) => c.title), ['A', 'B']);
 console.log('board.test.js ok');
+
+// Card title metadata
+import { cardMeta, withDue, tagColor, colorTag } from './board.js';
+assert.deepEqual(cardMeta('Mails prüfen #kose #rot @{2025-10-24 09:00}'), { text: 'Mails prüfen', tags: ['kose', 'rot'], due: { date: '2025-10-24', time: '09:00' } });
+assert.deepEqual(cardMeta('C# lernen'), { text: 'C# lernen', tags: [], due: null });
+assert.equal(withDue('A #x @{2025-01-01}', '2026-02-03', ''), 'A #x @{2026-02-03}');
+assert.equal(withDue('A @{2025-01-01 10:00}', '', ''), 'A');
+assert.equal(tagColor('rot'), tagColor('red'));
+assert.equal(tagColor('kose'), tagColor('Kose'));
+assert.equal(colorTag('sky', 'de'), 'himmelblau');
+assert.equal(colorTag('nope', 'en'), undefined);
+console.log('board metadata ok');

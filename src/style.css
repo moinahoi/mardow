@@ -365,6 +365,10 @@ button.todo-head:hover { color: var(--text); }
 .setting-control select { min-width: 170px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); }
 .setting-control select:focus, .segmented button:focus-visible, .btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--sky) 55%, transparent); outline-offset: 1px; }
 .setting-row.compact { padding: 8px 0; }
+/* The file input stays focusable (keyboard) but invisible; its label is the button. */
+.file-btn { position: relative; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file-btn:focus-within { outline: 2px solid color-mix(in srgb, var(--sky) 55%, transparent); outline-offset: 1px; }
 .keys { display: flex; align-items: center; gap: 3px; }
 .keys .or { margin: 0 5px; color: var(--muted); font-size: 12px; }
 kbd {
@@ -512,6 +516,9 @@ kbd {
 .badge { display: inline-flex; align-items: center; gap: 3px; }
 .badge svg { width: 12px; height: 12px; }
 .badge.done { color: var(--violet); }
+.badge.late { color: var(--pink); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; padding-right: 18px; }
+.tag { padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 17px; color: var(--tag); background: color-mix(in srgb, var(--tag) 14%, transparent); }
 .card.dragging, .column.dragging { opacity: 0.4; }
 .card.drop-before { box-shadow: 0 -3px 0 -1px var(--violet); }
 .card.drop-after { box-shadow: 0 3px 0 -1px var(--violet); }
@@ -549,6 +556,8 @@ kbd {
 .milkdown .inline-board .inline { padding: 4px 6px; }
 .milkdown .inline-board .add-col { border: 1px dashed var(--line); }
 .milkdown .inline-board .badges { margin-top: 6px; }
+.milkdown .inline-board .tags { margin-bottom: 5px; padding-right: 18px; }
+.milkdown .inline-board .tag { padding: 0 6px; }
 
 /* The dialog is a transparent full-window scroller and the card floats in it, so editor menus are never clipped. */
 #card {
@@ -571,6 +580,10 @@ kbd {
 .card-col svg { width: 13px; height: 13px; color: var(--violet); }
 .card-body { padding: 4px 24px 8px; }
 #card-title { display: block; width: 100%; padding: 4px 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; resize: none; overflow: hidden; caret-color: var(--violet); }
+.card-due { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.card-due .card-label { margin: 0 6px 0 0; }
+.card-due input { padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; outline: none; }
+.card-due input:focus { border-color: var(--violet); }
 .card-label { margin: 14px 0 2px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
 .card-foot { display: flex; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--line); }
 .btn.danger { color: var(--danger); }

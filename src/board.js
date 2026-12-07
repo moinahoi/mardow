@@ -59,3 +59,36 @@ export function progress(details) {
   const boxes = details.match(/^\s*[-*+] \[[ xX]\]/gm);
   return boxes ? [boxes.filter((b) => /\[[xX]\]/.test(b)).length, boxes.length] : null;
 }
+
+// Card title metadata: "#tag" words are labels, "@{2025-10-24}" or "@{2025-10-24 09:00}" is the due date.
+const TAG = /(^|\s)#([\p{L}\p{N}][\p{L}\p{N}_-]*)/gu;
+const DUE = /\s*@\{(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?\}/;
+
+export function cardMeta(title) {
+  const due = title.match(DUE);
+  const rest = title.replace(DUE, '');
+  return {
+    text: rest.replace(TAG, '$1').replace(/\s+/g, ' ').trim(),
+    tags: [...rest.matchAll(TAG)].map((m) => m[2]),
+    due: due ? { date: due[1], time: due[2] ?? '' } : null,
+  };
+}
+
+// The title with its due date replaced; no date removes it.
+export const withDue = (title, date, time) => title.replace(DUE, '').trim() + (date ? ` @{${date}${time ? ` ${time}` : ''}}` : '');
+
+// Label colors (Trello's). A tag named after one, in English or German, gets it; any other tag a stable pick.
+const HUES = { green: '#22a06b', yellow: '#d4a20b', orange: '#f2780c', red: '#e5484d', purple: '#8b5cf6', blue: '#2f6fed', sky: '#0ea5e9', lime: '#6aa50a', pink: '#ec4899', black: '#6b6880' };
+const GERMAN = { green: 'grün', yellow: 'gelb', orange: 'orange', red: 'rot', purple: 'lila', blue: 'blau', sky: 'himmelblau', lime: 'hellgrün', pink: 'pink', black: 'schwarz' };
+
+export const colorTag = (color, lang) => (lang === 'de' ? GERMAN[color] : HUES[color] && color);
+
+export function tagColor(tag) {
+  const k = tag.toLowerCase();
+  const en = HUES[k] ? k : Object.keys(GERMAN).find((c) => GERMAN[c] === k);
+  if (en) return HUES[en];
+  const hues = Object.values(HUES);
+  let h = 0;
+  for (const ch of k) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return hues[h % hues.length];
+}

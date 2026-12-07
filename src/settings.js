@@ -3,6 +3,7 @@
 // read it anywhere as `state.cfg.<key> ?? <default>`.
 //
 // Field types: 'select' and 'segmented' (options: [value, label][]),
+// 'file' (a button that picks a file; main.js handles its change event by data-import=<key>),
 // 'keys' (display only; keys: one or more key combos, e.g. [['⌥', '⌘', '↑'], ['⌥', '⌘', '↓']]).
 
 import { version } from '../package.json'; // release.sh bumps it together with the app version
@@ -15,11 +16,12 @@ const svg = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const icons = {
   general: svg('<path d="M4 6h16M4 12h16M4 18h10"/>'),
   appearance: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  import: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   shortcuts: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
 
-export const sections = (t) => [
+export const sections = (t, cfg = {}) => [
   {
     id: 'general',
     label: t.general,
@@ -38,6 +40,13 @@ export const sections = (t) => [
     fields: [
       { key: 'theme', label: t.theme, hint: t.themeHint, type: 'segmented', default: 'system',
         options: [['system', t.system], ['light', t.light], ['dark', t.dark]] },
+    ],
+  },
+  {
+    id: 'import',
+    label: t.importSection,
+    fields: [
+      { key: 'trello', label: t.trelloImport, hint: t.trelloHint(cfg.vault ?? t.inbox), type: 'file' },
     ],
   },
   {
@@ -64,7 +73,7 @@ export const sections = (t) => [
 ];
 
 export function renderSettings({ t, cfg, active, esc }) {
-  const all = sections(t);
+  const all = sections(t, cfg);
   const section = all.find((s) => s.id === active) ?? all[0];
   const value = (f) => cfg[f.key] ?? f.default;
 
@@ -78,6 +87,9 @@ export function renderSettings({ t, cfg, active, esc }) {
       return `<div class="segmented" role="radiogroup" aria-label="${esc(f.label)}">${f.options
         .map(([v, l]) => `<button role="radio" aria-checked="${v === value(f)}" data-action="set-setting" data-key="${f.key}" data-value="${esc(v)}">${esc(l)}</button>`)
         .join('')}</div>`;
+    }
+    if (f.type === 'file') {
+      return `<label class="btn file-btn">${esc(t.chooseFile)}<input type="file" accept=".json,application/json" data-import="${f.key}" /></label>`;
     }
     if (f.type === 'keys') {
       return `<div class="keys">${f.keys

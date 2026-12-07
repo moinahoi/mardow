@@ -63,6 +63,9 @@ mardow: board
 - Den Titel änderst du über den Stift auf der Karte oder per Klick auf den Spaltennamen. Enter speichert, Esc bricht ab.
 - Ein Klick auf eine Karte öffnet die Details mit dem gleichen Editor wie bei Notizen. Checklisten darin zeigt die Karte als Fortschritt, z. B. „1/3“.
 - Ohne die Zeile `mardow: board` oben öffnet Mardow die Datei als normale Notiz.
+- `#wort` im Kartentitel ist ein Label und erscheint als farbiger Chip. `#rot`, `#grün`, `#blau` usw. (auch englisch) bekommen ihre Farbe, andere Tags eine feste aus derselben Palette.
+- `@{2025-10-24}` oder `@{2025-10-24 09:00}` im Titel ist die Fälligkeit. Im Kartendialog stellst du sie unter „Fällig“ ein, auf der Karte steht sie als Datum und wird pink, sobald sie vorbei ist.
+- **Trello-Import:** Einstellungen › Import › „JSON-Datei wählen …“ liest einen Trello-Board-Export (Board-Menü › Drucken, Exportieren und Teilen › Als JSON exportieren). Daraus wird ein neues Board „Import JJJJ-MM-TT - Boardname“ in der Inbox des aktuellen Notizordners. Listen werden zu Spalten, Beschreibung und Checklisten zu Details, Anhänge zu Links, Labels zu `#tags`, Fälligkeiten zu `@{…}`. Als erledigt markierte Karten kommen in die Spalte „Erledigt“. Archivierte Listen und Karten bleiben draußen.
 
 ## Sidebar
 
@@ -156,5 +159,5 @@ Ein Rust-Programm erledigt beides: Ohne Argument öffnet es das Desktop-Fenster,
 - `src-tauri/src/server.rs`: lokaler HTTP-Server (axum, nur 127.0.0.1) mit JSON-API, Datei-Watcher (notify, per SSE an die Oberfläche) und Auslieferung von `dist/`
 - `src-tauri/src/main.rs`: startet den Server auf einem freien Port und öffnet ihn im Fenster des Systems (WebKit). Mit `--web` läuft nur der Server.
 - `src/settings.js`: Aufbau des Einstellungsfensters
-- `src/board.js`: Lesen und Schreiben des Board-Formats (Test: `node src/board.test.js`, läuft in `npm test` mit), `src/boardview.js`: Board-Ansicht mit Drag & Drop
+- `src/board.js`: Lesen und Schreiben des Board-Formats (Test: `node src/board.test.js`, läuft in `npm test` mit), `src/boardview.js`: Board-Ansicht mit Drag & Drop, `src/trello.js`: Trello-Export → Board (Test: `node src/trello.test.js`)
 - `src/`: Oberfläche (Vanilla JS) und Editor [Milkdown Crepe](https://milkdown.dev); Farben stehen als Variablen oben in `src/style.css`

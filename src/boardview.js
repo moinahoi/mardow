@@ -1,6 +1,6 @@
 // Board view: columns side by side, cards dragged between them, titles edited in place.
 // The model is the parsed file (board.js); every change re-serializes it and calls onChange(markdown).
-import { parseBoard, serializeBoard, progress } from './board.js';
+import { parseBoard, serializeBoard, progress, cardMeta, tagColor } from './board.js';
 
 const ICON = {
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -8,7 +8,16 @@ const ICON = {
   pencil: '<svg viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   notes: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
 };
+
+// "24. Okt." (plus the year when it isn't this one, plus the time when set); late once the day (or time) has passed.
+function dueBadge({ date, time }) {
+  const d = new Date(`${date}T${time || '00:00'}`);
+  const label = d.toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }) + (time ? `, ${time}` : '');
+  const late = (time ? d : new Date(d.getTime() + 864e5)) < new Date();
+  return `<span class="badge due ${late ? 'late' : ''}">${ICON.calendar}${label}</span>`;
+}
 
 export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) {
   let board = null;
@@ -22,12 +31,16 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
       return `<div class="card editing"><textarea class="inline" rows="1">${esc(card.title)}</textarea></div>`;
     }
     const p = progress(card.details);
+    const meta = cardMeta(card.title);
+    const tags = meta.tags.map((tag) => `<span class="tag" style="--tag:${tagColor(tag)}">${esc(tag)}</span>`).join('');
     const badges = [
+      meta.due && dueBadge(meta.due),
       card.details && `<span class="badge" title="${esc(t.details)}">${ICON.notes}</span>`,
       p && `<span class="badge ${p[0] === p[1] ? 'done' : ''}">${ICON.check}${p[0]}/${p[1]}</span>`,
     ].filter(Boolean).join('');
     return `<div class="card" draggable="true" data-col="${ci}" data-card="${ki}">
-      <span class="card-title">${esc(card.title)}</span>
+      ${tags ? `<div class="tags">${tags}</div>` : ''}
+      <span class="card-title">${esc(meta.text)}</span>
       <button class="icon small card-edit" data-board="edit-card" title="${esc(t.rename)}">${ICON.pencil}</button>
       ${badges ? `<div class="badges">${badges}</div>` : ''}
     </div>`;

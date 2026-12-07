@@ -17,7 +17,8 @@ import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language'
 import { dict, defaultLang } from './i18n.js';
 import { renderSettings } from './settings.js';
 import { findUrls, openable } from './links.js';
-import { newBoard, isBoard, boardBody } from './board.js';
+import { newBoard, isBoard, boardBody, withDue, cardMeta } from './board.js';
+import { trelloToBoard } from './trello.js';
 import { slashIcons as si, toolbarIcons, listIcons, tableIcons, linkTooltipIcons, codeIcons } from './icons.js';
 import { createBoardView } from './boardview.js';
 import { createCodeView } from './codeview.js';
@@ -1032,9 +1033,23 @@ async function saveSetting(key, value) {
 }
 
 settingsDialog.addEventListener('change', (e) => {
+  if (e.target.dataset.import === 'trello') return importTrello(e.target.files[0]);
   const key = e.target.dataset.setting;
   if (key) saveSetting(key, e.target.value).catch(toast);
 });
+// Trello board export → a new board note in the Inbox (the notes folder's top level).
+async function importTrello(file) {
+  if (!file) return;
+  let board;
+  try {
+    board = trelloToBoard(JSON.parse(await file.text()), { lang: langOf(), doneTitle: t.colDone });
+  } catch (err) {
+    return toast(new Error(t.trelloFailed(err.message)));
+  }
+  settingsDialog.close();
+  await newNote('', board.md, `Import ${localInput(Date.now()).slice(0, 10)} - ${board.title}`).catch(toast);
+}
+
 // Click on the dimmed backdrop closes (the dialog element itself is only hit outside its content).
 settingsDialog.addEventListener('click', (e) => { if (e.target === settingsDialog) settingsDialog.close(); });
 
@@ -1053,7 +1068,10 @@ async function openCard(ci, ki) {
       <button class="icon" data-action="close-card" title="${esc(t.close)} (Esc)">${icon.close}</button>
     </div>
     <div class="card-body">
-      <textarea id="card-title" rows="1" spellcheck="false">${esc(card.title)}</textarea>
+      <textarea id="card-title" rows="1" spellcheck="false">${esc(withDue(card.title, ''))}</textarea>
+      <div class="card-due"><span class="card-label">${esc(t.due)}</span>
+        <input type="date" id="card-due-date" value="${cardMeta(card.title).due?.date ?? ''}" aria-label="${esc(t.due)}" />
+        <input type="time" id="card-due-time" value="${cardMeta(card.title).due?.time ?? ''}" aria-label="${esc(t.due)}" /></div>
       <div class="card-label">${esc(t.details)}</div>
       <div id="card-editor" class="md-editor"></div>
     </div>
@@ -1075,7 +1093,8 @@ cardDialog.addEventListener('close', async () => {
     const [ci, ki] = cardAt;
     cardAt = null;
     const card = activeBoard.card(ci, ki);
-    const title = $('#card-title').value.replace(/\s+/g, ' ').trim() || card?.title;
+    const text = $('#card-title').value.replace(/\s+/g, ' ').trim();
+    const title = text ? withDue(text, $('#card-due-date').value, $('#card-due-time').value) : card?.title;
     const details = ed ? tidy(ed.getMarkdown()).trim() : card?.details;
     if (card && (title !== card.title || details !== card.details)) activeBoard.updateCard(ci, ki, { title, details });
   }
