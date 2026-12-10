@@ -23,27 +23,6 @@
       <stop offset="50%" stop-color="#f472b6" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.22"/>
     </linearGradient>
-    <!-- Embedded Mardow 2d icon gradients -->
-    <linearGradient id="iBg" x1="100" y1="100" x2="924" y2="924" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#271932"/>
-      <stop offset="100%" stop-color="#110c17"/>
-    </linearGradient>
-    <radialGradient id="iGlow" cx="512" cy="512" r="350" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#db2777" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#db2777" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="iBright" x1="262" y1="312" x2="762" y2="712" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#fff1f8"/>
-      <stop offset="50%" stop-color="#fbcfe8"/>
-      <stop offset="100%" stop-color="#f472b6"/>
-    </linearGradient>
-    <clipPath id="iInM">
-      <path d="M262 712V312h100l150 168 150-168h100v400H662V470l-55 62H417l-55-62v242Z M417 604h190L512 712Z"/>
-    </clipPath>
-    <mask id="iOutM">
-      <rect width="1024" height="1024" fill="#fff"/>
-      <path d="M262 712V312h100l150 168 150-168h100v400H662V470l-55 62H417l-55-62v242Z M417 604h190L512 712Z" fill="#000"/>
-    </mask>
     <clipPath id="bannerClip">
       <rect x="0" y="0" width="1200" height="380" rx="26"/>
     </clipPath>
@@ -67,11 +46,13 @@
 
     <!-- App Icon (116x116 at x=56, y=46) -->
     <g transform="translate(41.92, 31.92) scale(0.140777)">
-      <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#iBg)"/>
-      <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#iGlow)"/>
-      <rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="#f9a8d4" stroke-opacity="0.28" stroke-width="6"/>
-      <path d="M216 232H808 M216 272H808 M216 312H808 M216 352H808 M216 392H808 M216 432H808 M216 472H808 M216 512H808 M216 552H808 M216 592H808 M216 632H808 M216 672H808 M216 712H808 M216 752H808 M216 792H560" fill="none" stroke="#ec4899" stroke-opacity="0.35" stroke-width="12" stroke-linecap="round" mask="url(#iOutM)"/>
-      <path d="M216 312H808 M216 352H808 M216 392H808 M216 432H808 M216 472H808 M216 512H808 M216 552H808 M216 592H808 M216 632H808 M216 672H808 M216 712H808" fill="none" stroke="url(#iBright)" stroke-width="24" clip-path="url(#iInM)"/>
+      <rect x="100" y="100" width="824" height="824" rx="185" fill="#172E5C"/>
+      <rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="#f9a8d4" stroke-opacity="0.22" stroke-width="6"/>
+      <g fill="none" stroke="#F43F8E" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 260 316 H 764"/>
+        <path d="M 260 460 H 764"/>
+        <path d="M 260 604 H 556 L 660 708 L 764 604"/>
+      </g>
     </g>
 
     <!-- Title & Subtitle -->

@@ -1,29 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="bg" x1="100" y1="100" x2="924" y2="924" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1f1526"/>
-      <stop offset="100%" stop-color="#0f0b14"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="512" cy="512" r="350" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#db2777" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#db2777" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="bright" x1="262" y1="312" x2="762" y2="712" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#fff1f8"/>
-      <stop offset="50%" stop-color="#fbcfe8"/>
-      <stop offset="100%" stop-color="#f472b6"/>
-    </linearGradient>
-    <clipPath id="inM">
-      <path d="M262 712V312h100l150 168 150-168h100v400H662V470l-55 62H417l-55-62v242Z M417 604h190L512 712Z"/>
-    </clipPath>
-    <mask id="outM">
-      <rect width="1024" height="1024" fill="#fff"/>
-      <path d="M262 712V312h100l150 168 150-168h100v400H662V470l-55 62H417l-55-62v242Z M417 604h190L512 712Z" fill="#000"/>
-    </mask>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
-  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#f472b6" stroke-opacity="0.18" stroke-width="3"/>
-  <path d="M216 232H808 M216 272H808 M216 312H808 M216 352H808 M216 392H808 M216 432H808 M216 472H808 M216 512H808 M216 552H808 M216 592H808 M216 632H808 M216 672H808 M216 712H808 M216 752H808 M216 792H560" fill="none" stroke="#ec4899" stroke-opacity="0.32" stroke-width="11" stroke-linecap="round" mask="url(#outM)"/>
-  <path d="M216 312H808 M216 352H808 M216 392H808 M216 432H808 M216 472H808 M216 512H808 M216 552H808 M216 592H808 M216 632H808 M216 672H808 M216 712H808" fill="none" stroke="url(#bright)" stroke-width="24" clip-path="url(#inM)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#172E5C"/>
+  <g fill="none" stroke="#F43F8E" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 260 316 H 764"/>
+    <path d="M 260 460 H 764"/>
+    <path d="M 260 604 H 556 L 660 708 L 764 604"/>
+  </g>
 </svg>
