@@ -9,7 +9,7 @@ import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { Plugin, PluginKey, TextSelection, AllSelection } from '@milkdown/kit/prose/state';
 import { liftListItem } from '@milkdown/kit/prose/schema-list';
 import { restoreEmptyTasks } from './tasks.js';
-import { joinAdjacentBulletLists, indentList } from './listindent.js';
+import { joinAdjacentBulletLists, indentList, outdentList } from './listindent.js';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '@fontsource/geist/latin-700.css'; // bundled for the sidebar's "Hello!" only
@@ -516,7 +516,9 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
     ...o,
     handleKeyDown: (view, e) => {
       if (backspaceOutdents(view, e)) return true;
-      if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) return indentList(view.state, view.dispatch);
+      if (e.key === 'Tab' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        return (e.shiftKey ? outdentList : indentList)(view.state, view.dispatch);
+      }
       return false;
     },
     clipboardTextSerializer: (slice, view) => {
