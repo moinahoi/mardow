@@ -526,7 +526,7 @@ kbd {
 .card { position: relative; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 12, 30, 0.06); cursor: pointer; }
 .card:hover { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
 .card-row { display: flex; align-items: flex-start; gap: 7px; }
-.card-check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; margin-top: 2px; padding: 0; border: 1.3px solid color-mix(in srgb, var(--muted) 65%, transparent); border-radius: 50%; color: var(--violet); }
+.card-check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; margin-top: 2px; padding: 0; border: 1.3px solid color-mix(in srgb, var(--muted) 80%, transparent); border-radius: 50%; color: var(--violet); }
 .card-check:hover { border-color: var(--violet); }
 .card-check svg { width: 10px; height: 10px; stroke-width: 2.4; }
 .card.done .card-check { border-color: var(--violet); background: var(--tint); }
@@ -573,7 +573,10 @@ kbd {
 .milkdown .inline-board .col-head { padding: 4px 4px 8px 8px; }
 .milkdown .inline-board .cards { padding: 0 2px; }
 .milkdown .inline-board .card { padding: 8px 10px; }
-.milkdown .inline-board .card-check { margin-top: 2px; padding: 0; }
+.milkdown .inline-board button.card-check { margin-top: 2px; padding: 0; border: 1.3px solid color-mix(in srgb, var(--muted) 80%, transparent); }
+.milkdown .inline-board button.card-check:hover { border-color: var(--violet); }
+.milkdown .inline-board .card.done button.card-check { border-color: var(--violet); background: var(--tint); }
+.milkdown .inline-board .card-title { padding-right: 18px; }
 .milkdown .inline-board .card.editing, .milkdown .inline-board .new-col { padding: 4px; }
 .milkdown .inline-board .add-card { margin-top: 6px; padding: 7px 8px; }
 .milkdown .inline-board .inline { padding: 4px 6px; }
