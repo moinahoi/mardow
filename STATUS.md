@@ -69,6 +69,7 @@ Quelle: `Notes-AI/Mardow Changeset 2026-12-11.md`.
 | 17 | Checks: Tab-Einrückung geht nicht immer bei mehreren Checks untereinander | ✅ | 6b53cc9 | Direkt aufeinanderfolgende `bullet_list`-Knoten (z. B. durch `[] `, `/`-Menü, „Umwandeln“ oder Ziehen, auch mit unterschiedlichem `spread`-Attribut) werden automatisch zusammengeführt; vor `Tab` wird ebenfalls verbunden, und `Tab` in einer Liste verlässt nicht mehr den Editor-Fokus. |
 | 18 | Checks: Tab-Einrückung bei Mehrfachauswahl sinnvoll für die gesamte Auswahl | ✅ | da99942 | Eigene `Tab`- und `Shift+Tab`-Logik (`src/listindent.js`) rückt zusammenhängende Geschwister-Blöcke und gemischte Tiefen in einem atomaren Undo-Schritt ein bzw. aus, behält die Auswahl für wiederholtes `Tab`/`Shift+Tab` bei und schützt bei gemischtem `Shift+Tab` oberste Checkboxen vor dem Umwandeln in Fließtext. |
 | 19 | Optik: Innenbereich optisch abrunden zur Seitenleiste | ✅ | 889225c | `#main` als abgerundete Fläche (`12px` Radius, dünner `1px`-Rahmen, `8px` Abstand auf `--side`-Hintergrund) zur Seitenleiste im Hell- und Dunkelmodus; bei ausgeblendeter Sidebar oder auf dem Willkommensbildschirm weiterhin randlos. |
+| 20 | Bug: Board-Häkchen in Inline-Boards nicht sichtbar | ✅ | 6fddeb8 | Crepes Reset (`.milkdown button { border: none; background: none; }`) überschrieb Rahmen und Hintergrund von `.card-check` in Inline-Boards; über `.milkdown .inline-board button.card-check` (und `.card-title`) behoben und im Browser-Screenshot verifiziert. |
 
 ## Abschluss-Review Runde 3
 
