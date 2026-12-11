@@ -22,14 +22,14 @@ export function trelloToBoard(data, { lang, doneTitle }) {
       ...lists.map((l) => [lists.length > 1 && `**${line(l.name)}**`, ...[...l.checkItems].sort(byPos).map((i) => `- [${i.state === 'complete' ? 'x' : ' '}] ${line(i.name)}`)].filter(Boolean).join('\n')),
       links.join('\n'),
     ];
-    return { title: line(c.name) + tags.map((x) => ` #${x}`).join('') + (c.due ? due(c.due) : ''), details: details.filter(Boolean).join('\n\n') };
+    return { title: line(c.name) + tags.map((x) => ` #${x}`).join('') + (c.due ? due(c.due) : ''), done: !!c.dueComplete, details: details.filter(Boolean).join('\n\n') };
   };
 
   const lists = data.lists.filter((l) => !l.closed).sort(byPos);
   const open = data.cards.filter((c) => !c.closed && lists.some((l) => l.id === c.idList)).sort(byPos);
-  const columns = lists.map((l) => ({ title: line(l.name), cards: open.filter((c) => c.idList === l.id && !c.dueComplete).map(card) }));
+  const columns = lists.map((l) => ({ title: line(l.name), done: false, cards: open.filter((c) => c.idList === l.id && !c.dueComplete).map(card) }));
   const done = open.filter((c) => c.dueComplete).map(card);
-  if (done.length) columns.push({ title: doneTitle, cards: done });
+  if (done.length) columns.push({ title: doneTitle, done: true, cards: done });
   const md = serializeBoard({ head: '---\nmardow: board\n---\n', intro: clean(data.desc ?? ''), columns });
   return { title: line(data.name ?? '') || 'Trello', md, cards: open.length };
 }

@@ -4,6 +4,8 @@ const MARK = /^---\r?\n(?:.*\r?\n)*?mardow:\s*board\s*\r?\n(?:.*\r?\n)*?---\r?\n
 
 export const isBoard = (md) => MARK.test(md);
 
+const DONE_COL = /\s*<!--\s*done\s*-->$/i;
+
 export function parseBoard(md) {
   const head = md.match(MARK)?.[0] ?? '---\nmardow: board\n---\n';
   const lines = md.slice(md.match(MARK)?.[0].length ?? 0).split('\n');
@@ -12,13 +14,14 @@ export function parseBoard(md) {
   let card = null;
   for (const line of lines) {
     const h = line.match(/^##\s+(.*)$/);
-    const item = line.match(/^[-*+]\s+(.*)$/);
+    const item = line.match(/^[-*+]\s+(?:\[([ xX])\]\s+)?(.*)$/);
     if (h) {
-      col = { title: h[1].trim(), cards: [] };
+      const done = DONE_COL.test(h[1]);
+      col = { title: h[1].replace(DONE_COL, '').trim(), done, cards: [] };
       board.columns.push(col);
       card = null;
     } else if (col && item) {
-      card = { title: item[1].trim(), details: [] };
+      card = { title: item[2].trim(), done: item[1]?.toLowerCase() === 'x', details: [] };
       col.cards.push(card);
     } else if (card && (line.startsWith('  ') || line.trim() === '')) {
       card.details.push(line.startsWith('  ') ? line.slice(2) : '');
@@ -26,7 +29,7 @@ export function parseBoard(md) {
       board.intro.push(line);
     } else if (line.trim()) {
       // Free text inside a column that isn't a card: keep it as a card so nothing gets lost.
-      card = { title: line.trim(), details: [] };
+      card = { title: line.trim(), done: false, details: [] };
       col.cards.push(card);
     }
   }
@@ -39,9 +42,9 @@ export function serializeBoard(board) {
   const parts = [board.head.trimEnd(), ''];
   if (board.intro) parts.push(board.intro, '');
   for (const col of board.columns) {
-    parts.push(`## ${col.title}`, '');
+    parts.push(`## ${col.title}${col.done ? ' <!-- done -->' : ''}`, '');
     for (const card of col.cards) {
-      parts.push(`- ${card.title}`);
+      parts.push(`${card.done ? '- [x] ' : '- '}${card.title}`);
       if (card.details) parts.push(...card.details.split('\n').map((l) => (l ? `  ${l}` : '')), '');
     }
     if (col.cards.length && !col.cards.at(-1).details) parts.push('');
@@ -52,7 +55,8 @@ export function serializeBoard(board) {
 // The board Markdown without its frontmatter, as kept inside a ```board block in a note.
 export const boardBody = (md) => md.replace(MARK, '').trim();
 
-export const newBoard = (titles) => serializeBoard({ head: '---\nmardow: board\n---\n', intro: '', columns: titles.map((title) => ({ title, cards: [] })) });
+export const newBoard = (titles, doneIndex = -1) =>
+  serializeBoard({ head: '---\nmardow: board\n---\n', intro: '', columns: titles.map((title, i) => ({ title, done: i === doneIndex, cards: [] })) });
 
 // Checklist progress inside the details, e.g. [2, 5]; null when there is none.
 export function progress(details) {

@@ -400,7 +400,7 @@ function insertInlineBoard(ctx) {
   ctx.get(commandsCtx).call(clearTextInCurrentBlockCommand.key);
   const view = ctx.get(editorViewCtx);
   const { schema, selection: { $from } } = view.state;
-  const text = boardBody(newBoard([t.colTodo, t.colDoing, t.colDone]));
+  const text = boardBody(newBoard([t.colTodo, t.colDoing, t.colDone], 2));
   view.dispatch(view.state.tr.replaceWith($from.before(), $from.after(), schema.nodes.code_block.create({ language: 'board' }, schema.text(text))));
 }
 
@@ -527,7 +527,10 @@ function makeBoardView(host, onChange) {
     openCard: (ci, ki) => { activeBoard = bv; openCard(ci, ki).catch(toast); },
     openMenu: (anchor, ci) => {
       activeBoard = bv;
-      openMenu(anchor, item('rename-col', t.rename, `data-col="${ci}"`) + item('delete-col', t.deleteColumn, `data-col="${ci}"`, 'danger'));
+      const col = bv.column(ci);
+      openMenu(anchor, item('rename-col', t.rename, `data-col="${ci}"`)
+        + item('done-col', col?.done ? t.unsetDoneColumn : t.setDoneColumn, `data-col="${ci}"`, col?.done ? 'current' : '')
+        + '<hr>' + item('delete-col', t.deleteColumn, `data-col="${ci}"`, 'danger'));
     },
   });
   return bv;
@@ -1226,8 +1229,9 @@ const actions = {
       throw new Error(t.updateFailed(err));
     }
   },
-  'new-board': (el) => newNote(el.dataset.folder ?? state.activeFolder, newBoard([t.colTodo, t.colDoing, t.colDone]), t.newBoard),
+  'new-board': (el) => newNote(el.dataset.folder ?? state.activeFolder, newBoard([t.colTodo, t.colDoing, t.colDone], 2), t.newBoard),
   'rename-col': (el) => activeBoard.editColumn(Number(el.dataset.col)),
+  'done-col': (el) => activeBoard.toggleDoneColumn(Number(el.dataset.col)),
   'delete-col': (el) => {
     const ci = Number(el.dataset.col);
     const col = activeBoard.column(ci);

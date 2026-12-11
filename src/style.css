@@ -503,13 +503,21 @@ kbd {
 .column { display: flex; flex-direction: column; max-height: 100%; padding: 6px; border-radius: 12px; background: var(--side); border: 1px solid var(--line); }
 .col-head { display: flex; align-items: center; gap: 6px; padding: 4px 4px 8px 8px; cursor: grab; }
 .col-title { flex: 1; min-width: 0; font-weight: 500; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.col-done { display: grid; color: var(--violet); }
+.col-done svg { width: 13px; height: 13px; stroke-width: 2.2; }
 .col-head .count { color: var(--muted); font-size: 12px; }
 .col-head .icon { opacity: 0; }
 .col-head:hover .icon, .col-head:focus-within .icon { opacity: 1; }
 .cards { display: flex; flex-direction: column; gap: 6px; min-height: 8px; padding: 0 2px; overflow-y: auto; }
 .card { position: relative; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 12, 30, 0.06); cursor: pointer; }
 .card:hover { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
-.card-title { display: block; padding-right: 18px; overflow-wrap: anywhere; line-height: 1.4; }
+.card-row { display: flex; align-items: flex-start; gap: 7px; }
+.card-check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; margin-top: 2px; padding: 0; border: 1.3px solid color-mix(in srgb, var(--muted) 65%, transparent); border-radius: 50%; color: var(--violet); }
+.card-check:hover { border-color: var(--violet); }
+.card-check svg { width: 10px; height: 10px; stroke-width: 2.4; }
+.card.done .card-check { border-color: var(--violet); background: var(--tint); }
+.card.done .card-title { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--pink) 50%, transparent); }
+.card-title { flex: 1; min-width: 0; display: block; padding-right: 18px; overflow-wrap: anywhere; line-height: 1.4; }
 .card-edit { position: absolute; top: 4px; right: 4px; opacity: 0; }
 .card:hover .card-edit { opacity: 1; }
 .badges { display: flex; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 11px; }
@@ -551,6 +559,7 @@ kbd {
 .milkdown .inline-board .col-head { padding: 4px 4px 8px 8px; }
 .milkdown .inline-board .cards { padding: 0 2px; }
 .milkdown .inline-board .card { padding: 8px 10px; }
+.milkdown .inline-board .card-check { margin-top: 2px; padding: 0; }
 .milkdown .inline-board .card.editing, .milkdown .inline-board .new-col { padding: 4px; }
 .milkdown .inline-board .add-card { margin-top: 6px; padding: 7px 8px; }
 .milkdown .inline-board .inline { padding: 4px 6px; }

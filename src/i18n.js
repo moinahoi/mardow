@@ -80,6 +80,8 @@ const strings = {
     trelloHint: (dir) => `Ziel: neues Board in der Inbox von ${dir}. In Trello: Board-Menü › Drucken, Exportieren und Teilen › Als JSON exportieren. Archivierte Listen und Karten bleiben draußen, erledigte Karten kommen in „Erledigt“.`,
     trelloFailed: (e) => `Import fehlgeschlagen: ${e}`,
     deleteColumn: 'Spalte löschen', deleteColumnConfirm: (n, c) => `Spalte „${n}“ mit ${c} ${c === 1 ? 'Karte' : 'Karten'} löschen?`, more: 'Mehr',
+    markDone: 'Als erledigt abhaken', markUndone: 'Als offen markieren',
+    setDoneColumn: 'Als Erledigt-Spalte festlegen', unsetDoneColumn: 'Erledigt-Spalte entfernen', doneColumn: 'Erledigt-Spalte',
   },
   en: {
     inbox: 'Inbox',
@@ -160,6 +162,8 @@ const strings = {
     trelloHint: (dir) => `Target: a new board in the Inbox of ${dir}. In Trello: board menu › Print, export and share › Export as JSON. Archived lists and cards are left out, completed cards go to “Done”.`,
     trelloFailed: (e) => `Import failed: ${e}`,
     deleteColumn: 'Delete column', deleteColumnConfirm: (n, c) => `Delete column “${n}” with ${c} ${c === 1 ? 'card' : 'cards'}?`, more: 'More',
+    markDone: 'Mark as done', markUndone: 'Mark as open',
+    setDoneColumn: 'Set as Done column', unsetDoneColumn: 'Unset Done column', doneColumn: 'Done column',
   },
 };
 

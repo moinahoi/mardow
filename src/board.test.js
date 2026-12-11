@@ -61,3 +61,19 @@ assert.equal(tagColor('kose'), tagColor('Kose'));
 assert.equal(colorTag('sky', 'de'), 'himmelblau');
 assert.equal(colorTag('nope', 'en'), undefined);
 console.log('board metadata ok');
+
+// Done column marker and checked cards round-trip for full and inline boards.
+const doneMd = newBoard(['Offen', 'Erledigt'], 1);
+const doneBoard = parseBoard(doneMd);
+assert.deepEqual(doneBoard.columns.map((c) => [c.title, c.done]), [['Offen', false], ['Erledigt', true]]);
+doneBoard.columns[1].cards.push({ title: 'Fertig #rot', done: true, details: '' });
+const reparsed = parseBoard(serializeBoard(doneBoard));
+assert.equal(reparsed.columns[1].done, true);
+assert.equal(reparsed.columns[1].cards[0].done, true);
+assert.equal(reparsed.columns[1].cards[0].title, 'Fertig #rot');
+assert.equal(boardBody(serializeBoard(doneBoard)), '## Offen\n\n## Erledigt <!-- done -->\n\n- [x] Fertig #rot');
+const inlineReparsed = parseBoard(boardBody(serializeBoard(doneBoard)));
+assert.equal(inlineReparsed.columns[1].done, true);
+assert.equal(inlineReparsed.columns[1].cards[0].done, true);
+assert.equal(parseBoard('## A\n\n- [ ] Offen\n- [X] Erledigt\n').columns[0].cards.map((c) => c.done).join(','), 'false,true');
+console.log('board done ok');

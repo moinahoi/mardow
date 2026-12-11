@@ -38,9 +38,12 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
       card.details && `<span class="badge" title="${esc(t.details)}">${ICON.notes}</span>`,
       p && `<span class="badge ${p[0] === p[1] ? 'done' : ''}">${ICON.check}${p[0]}/${p[1]}</span>`,
     ].filter(Boolean).join('');
-    return `<div class="card" draggable="true" data-col="${ci}" data-card="${ki}">
+    return `<div class="card ${card.done ? 'done' : ''}" draggable="true" data-col="${ci}" data-card="${ki}">
       ${tags ? `<div class="tags">${tags}</div>` : ''}
-      <span class="card-title">${esc(meta.text)}</span>
+      <div class="card-row">
+        <button class="card-check" data-board="toggle-card" title="${esc(card.done ? t.markUndone : t.markDone)}" aria-pressed="${!!card.done}">${card.done ? ICON.check : ''}</button>
+        <span class="card-title">${esc(meta.text)}</span>
+      </div>
       <button class="icon small card-edit" data-board="edit-card" title="${esc(t.rename)}">${ICON.pencil}</button>
       ${badges ? `<div class="badges">${badges}</div>` : ''}
     </div>`;
@@ -49,11 +52,11 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
   function columnHtml(col, ci) {
     const titleEdit = editing?.kind === 'col' && editing.col === ci;
     const adding = editing?.kind === 'new-card' && editing.col === ci;
-    return `<section class="column" data-col="${ci}">
+    return `<section class="column ${col.done ? 'is-done' : ''}" data-col="${ci}">
       <header class="col-head" draggable="${!titleEdit}" data-col="${ci}">
         ${titleEdit
           ? `<input class="inline col-input" value="${esc(col.title)}" />`
-          : `<span class="col-title" data-board="edit-col">${esc(col.title)}</span><span class="count">${col.cards.length}</span>`}
+          : `${col.done ? `<i class="col-done" title="${esc(t.doneColumn)}">${ICON.check}</i>` : ''}<span class="col-title" data-board="edit-col">${esc(col.title)}</span><span class="count">${col.cards.length}</span>`}
         <button class="icon small" data-board="col-menu" title="${esc(t.more)}">${ICON.more}</button>
       </header>
       <div class="cards" data-col="${ci}">${col.cards.map((c, ki) => cardHtml(c, ci, ki)).join('')}</div>
@@ -91,9 +94,9 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
     if (e.kind === 'card' && value) board.columns[e.col].cards[e.card].title = value;
     else if (e.kind === 'col' && value) board.columns[e.col].title = value;
     else if (e.kind === 'new-card' && value) {
-      board.columns[e.col].cards.push({ title: value, details: '' });
+      board.columns[e.col].cards.push({ title: value, done: false, details: '' });
       editing = { kind: 'new-card', col: e.col }; // keep adding, like Trello
-    } else if (e.kind === 'new-col' && value) board.columns.push({ title: value, cards: [] });
+    } else if (e.kind === 'new-col' && value) board.columns.push({ title: value, done: false, cards: [] });
     else return render();
     commit();
   }
@@ -124,6 +127,18 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
     e.stopPropagation();
     const cardEl = e.target.closest('.card[data-card]');
     switch (el.dataset.board) {
+      case 'toggle-card': {
+        const ki = Number(cardEl.dataset.card);
+        const card = board.columns[ci]?.cards[ki];
+        if (!card) return;
+        card.done = !card.done;
+        const doneIdx = board.columns.findIndex((c) => c.done);
+        if (card.done && doneIdx !== -1 && doneIdx !== ci) {
+          board.columns[ci].cards.splice(ki, 1);
+          board.columns[doneIdx].cards.unshift(card);
+        }
+        return commit();
+      }
       case 'edit-card': editing = { kind: 'card', col: ci, card: Number(cardEl.dataset.card) }; return render();
       case 'edit-col': editing = { kind: 'col', col: ci }; return render();
       case 'add-card': editing = { kind: 'new-card', col: ci }; return render();
@@ -208,6 +223,7 @@ export function createBoardView(host, { t, esc, onChange, openCard, openMenu }) 
     column: (ci) => board.columns[ci],
     rerender: render,
     editColumn(ci) { editing = { kind: 'col', col: ci }; render(); },
+    toggleDoneColumn(ci) { board.columns.forEach((c, i) => { c.done = i === ci ? !c.done : false; }); commit(); },
     updateCard(ci, ki, patch) { Object.assign(board.columns[ci].cards[ki], patch); commit(); },
     deleteCard(ci, ki) { board.columns[ci].cards.splice(ki, 1); commit(); },
     deleteColumn(ci) { board.columns.splice(ci, 1); commit(); },
