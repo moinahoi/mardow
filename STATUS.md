@@ -56,3 +56,33 @@ Alle Szenarien wurden auf einem frischen Test-Vault bei 1512 × 900 px (MacBook 
 - **JS-Tests** (board, plaintext, links, reminders, tasks): grün.
 - **`cargo test`:** Der Rust-Test scheitert weiterhin nur am Papierkorb-Schritt, weil diese Umgebung keine Apple Events an den Finder senden darf. Das ist kein Code-Fehler.
 
+
+# Runde 3 – Changeset 2026-12-11
+
+Quelle: `Notes-AI/Mardow Changeset 2026-12-11.md`.
+
+| # | Anforderung | Status | Commit | Notiz |
+|---|-------------|--------|--------|-------|
+| 14 | Board: Check-Häkchen für Items (abhaken + in konfigurierbare Done-Spalte überführen) | ✅ | 65cba4c | Rundes Häkchen links an jeder Karte (Markdown `- [x] …`), hakt ab und verschiebt die Karte nach oben in die konfigurierte Erledigt-Spalte; erneuter Klick hebt den Haken wieder auf. Über das Spalten-Menü (`···`) lässt sich jede Spalte als „Erledigt-Spalte“ (`<!-- done -->`) festlegen oder abwählen (funktioniert auf Board-Notizen und Inline-Boards; neue Boards und Trello-Importe markieren „Erledigt“ vorab). |
+| 15 | Reminders Popup: Fehler bei Reminder für Notiz in anderem als dem aktuell angezeigten Ordner | ✅ | 8eefd2e | Server-Endpunkt `/api/reminders` liest fällige Erinnerungen aller bekannten Notizordner; `/api/note/reminder` akzeptiert optional `vault` (gegen bekannte Ordner geprüft). Jedes In-App-Popup merkt sich seinen Ordner (zeigt ihn im Untertitel, wenn er vom aktuellen abweicht) und wechselt beim Öffnen zuerst sauber in diesen Ordner, bevor die Notiz geladen wird. |
+| 16 | Klick auf Reminder-System-Popup öffnet die Notiz direkt statt über das In-App-Popup | ✅ | d6316f1 | Desktop-Benachrichtigungen übergeben `vault` und `path` in `extra`; `app.notification().on_action(...)` in `src-tauri/src/main.rs` holt das Fenster nach vorn und ruft `window.mardowOpenReminder(vault, path)` auf. Dadurch wird das passende In-App-Popup direkt geschlossen, ggf. der Ordner gewechselt und die Notiz sofort geöffnet. |
+| 17 | Checks: Tab-Einrückung geht nicht immer bei mehreren Checks untereinander | ✅ | 6b53cc9 | Direkt aufeinanderfolgende `bullet_list`-Knoten (z. B. durch `[] `, `/`-Menü, „Umwandeln“ oder Ziehen, auch mit unterschiedlichem `spread`-Attribut) werden automatisch zusammengeführt; vor `Tab` wird ebenfalls verbunden, und `Tab` in einer Liste verlässt nicht mehr den Editor-Fokus. |
+| 18 | Checks: Tab-Einrückung bei Mehrfachauswahl sinnvoll für die gesamte Auswahl | ✅ | da99942 | Eigene `Tab`- und `Shift+Tab`-Logik (`src/listindent.js`) rückt zusammenhängende Geschwister-Blöcke und gemischte Tiefen in einem atomaren Undo-Schritt ein bzw. aus, behält die Auswahl für wiederholtes `Tab`/`Shift+Tab` bei und schützt bei gemischtem `Shift+Tab` oberste Checkboxen vor dem Umwandeln in Fließtext. |
+| 19 | Optik: Innenbereich optisch abrunden zur Seitenleiste | ✅ | 889225c | `#main` als abgerundete Fläche (`12px` Radius, dünner `1px`-Rahmen, `8px` Abstand auf `--side`-Hintergrund) zur Seitenleiste im Hell- und Dunkelmodus; bei ausgeblendeter Sidebar oder auf dem Willkommensbildschirm weiterhin randlos. |
+
+## Abschluss-Review Runde 3
+
+Alle 6 Punkte aus `Mardow Changeset 2026-12-11.md` sind umgesetzt (je ein eigener Commit):
+
+- **Unit-Tests (JS):** `board.test.js`, `plaintext.test.js`, `links.test.js`, `reminders.test.js`, `tasks.test.js`, `trello.test.js` und neu `listindent.test.js` (11 Szenarien für Einzel-, Stapel-, Mehrfachauswahl- und gemischte Tiefen-Ein-/Ausrückung) – alle grün.
+- **Browser-Prüfung (Test-Vaults `vault-a` + `vault-b`, Web-Modus, 0 Konsolenfehler):**
+  - **#14:** Karte abhaken verschiebt sie nach oben in `Erledigt` (`Offen` 2→1, `Erledigt` 1→2); erneuter Klick hebt Haken auf; Umstellen der Erledigt-Spalte im `···`-Menü auf `In Arbeit` verschiebt das Spalten-Häkchen und leitet nachfolgend abgehakte Karten nach `In Arbeit`.
+  - **#15:** Fällige Erinnerung aus `vault-a/Projekte/Termin.md` erscheint in `vault-b` mit Hinweis `vault-a`; Klick auf „Öffnen“ wechselt ohne Fehler-Toast nach `vault-a`, klappt `Projekte` auf und öffnet `Termin`.
+  - **#17 & #18:** Einzelnes `Tab`/`Shift+Tab`, neu per `[] ` darunter erzeugter Check (separates `<ul>`) + `Tab`, sowie Mehrfachauswahl (`Zweiter Check` + `Dritter Check`) mit `Tab` und anschließendem `Shift+Tab` funktionieren sauber.
+  - **#19:** Abgerundeter Innenbereich (`12px`, `8px` Außenabstand, dünner Rahmen) im Hell- und Dunkelmodus geprüft.
+- **Offen / nicht direkt in dieser Umgebung ausführbar:**
+  - **#16** Klick auf eine echte macOS-Systemmitteilung (`tauri-plugin-notification` `on_action`) lässt sich im Web-Browser nicht simulieren; Rust-Handler + Payload-Übergabe sind per `cargo check` und Release-Build geprüft.
+  - **`cargo test`:** bricht weiterhin am bestehenden Papierkorb-Test (Finder/Apple-Events-Freigabe in Sandbox) ab.
+  - **`npm run dist`:** `Mardow.app` und `Mardow.app.tar.gz` erfolgreich gebaut; Signieren des Update-Archivs benötigt Zugriff auf `~/.tauri/mardow.key` außerhalb der Sandbox.
+
+
