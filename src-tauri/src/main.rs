@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, LogicalPosition, Manager, RunEvent, Runtime, TitleBarStyle, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_updater::UpdaterExt;
 
 fn osascript_picker() -> Option<PathBuf> {
@@ -129,6 +130,27 @@ fn main() {
         })
         .setup(move |app| {
             app.set_menu(build_menu(app.handle(), is_german(server::saved_lang().as_deref()))?)?;
+            // Clicking a system reminder notification brings the window forward and opens that note directly.
+            let notif_handle = app.handle().clone();
+            let _ = app.notification().on_action(move |performed| {
+                let Some(extra) = performed.notification().map(|n| n.extra()) else { return };
+                let Some(path) = extra.get("path").and_then(|v| v.as_str()) else { return };
+                let vault = extra.get("vault").and_then(|v| v.as_str()).unwrap_or("");
+                let js = format!(
+                    "window.mardowOpenReminder && window.mardowOpenReminder({}, {})",
+                    serde_json::to_string(vault).unwrap(),
+                    serde_json::to_string(path).unwrap(),
+                );
+                let handle = notif_handle.clone();
+                let _ = notif_handle.run_on_main_thread(move || {
+                    if let Some(win) = handle.get_webview_window("main") {
+                        let _ = win.unminimize();
+                        let _ = win.show();
+                        let _ = win.set_focus();
+                        let _ = win.eval(&js);
+                    }
+                });
+            });
             // Bind before the window loads, so the first request can't race the server start.
             let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
             let port = listener.local_addr()?.port();

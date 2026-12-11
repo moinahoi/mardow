@@ -859,17 +859,24 @@ async function openReminder(vault, path) {
     ? `#alerts .alert[data-vault="${CSS.escape(vault)}"][data-path="${CSS.escape(path)}"]`
     : `#alerts .alert[data-path="${CSS.escape(path)}"]`;
   $(sel)?.remove();
+  closeMenu();
+  if (settingsDialog.open) settingsDialog.close();
+  if (cardDialog.open) cardDialog.close();
   if (vault && vault !== state.cfg.vault) {
     await flush();
     await switchVault(await api('PUT', '/api/config', { vault }), false);
   }
   await openNote(path);
 }
+window.mardowOpenReminder = (vault, path) => openReminder(vault, path).catch(toast); // called by macOS notification click
 
 function showReminder(n) {
   const vault = n.vault ?? state.cfg.vault ?? '';
   const open = () => { window.focus(); openReminder(vault, n.path).catch(toast); };
-  if (window.Notification?.permission === 'granted') {
+  if (tauri) {
+    // Pass vault & path in `extra` so Tauri's on_action handler opens the note directly on click.
+    tauri.invoke('plugin:notification|notify', { options: { title: n.title, body: t.reminderBody, extra: { path: n.path, vault } } }).catch(() => {});
+  } else if (window.Notification?.permission === 'granted') {
     const note = new Notification(n.title, { body: t.reminderBody });
     note.onclick = open;
   }
