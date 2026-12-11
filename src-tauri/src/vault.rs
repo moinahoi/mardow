@@ -67,6 +67,29 @@ pub struct Reminder {
     pub repeat: String,
 }
 
+#[derive(Serialize, Clone, Debug)]
+pub struct NoteReminder {
+    pub vault: String,
+    pub path: String,
+    pub title: String,
+    pub reminder: Reminder,
+}
+
+/// Active (non-archived, existing) reminders of a vault, read straight from `.mardow.json`.
+pub fn reminders(vault: &Path) -> Vec<NoteReminder> {
+    let meta = read_meta(vault);
+    let vault_str = vault.to_string_lossy().into_owned();
+    meta.reminders
+        .into_iter()
+        .filter(|(rel, _)| !meta.archived.contains_key(rel) && resolve_note(vault, rel).is_ok_and(|p| p.is_file()))
+        .map(|(path, reminder)| {
+            let file = file_of(&path);
+            let title = file[..file.len().saturating_sub(3)].to_string();
+            NoteReminder { vault: vault_str.clone(), path, title, reminder }
+        })
+        .collect()
+}
+
 /// The text after a leading `---` frontmatter block, and whether that block marks a board.
 fn split_frontmatter(text: &str) -> (&str, bool) {
     let Some(rest) = text.strip_prefix("---\n") else { return (text, false) };
@@ -584,7 +607,12 @@ mod tests {
         assert_eq!(pinned.path, format!("{new_folder}/mein- projekt.md"));
         assert!(pinned.todos, "the TODO summary setting follows renames");
         assert_eq!(pinned.reminder, Some(daily), "so does the reminder");
+        let rems = reminders(&vault);
+        assert_eq!(rems.len(), 1);
+        assert_eq!(rems[0].path, pinned.path);
+        assert_eq!(rems[0].title, "mein- projekt");
         set_reminder(&vault, &pinned.path, None).unwrap();
+        assert!(reminders(&vault).is_empty());
         assert!(tree(&vault).unwrap().folders[0].notes.iter().all(|n| n.reminder.is_none()));
 
         let hits = search(&vault, "KAFFEE").unwrap();

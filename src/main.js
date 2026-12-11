@@ -643,6 +643,7 @@ async function openNote(path) {
   showDoc(true);
   await showContent(content);
   renderList();
+  $('#list .note.active')?.scrollIntoView({ block: 'nearest' });
 }
 
 // A single file from outside the notes folders: Markdown in the editor, any other text in the code view.
@@ -833,33 +834,52 @@ $('#menu').addEventListener('submit', async (e) => {
   } catch (err) { toast(err); }
 });
 
-const firing = new Set(); // paths whose reminder is being fired and moved on
-function checkReminders() {
+const firing = new Set(); // "vault\0path" whose reminder is being fired and moved on
+async function checkReminders() {
+  if (!state.cfg.vaults?.length) return;
+  let list;
+  try { list = await api('GET', '/api/reminders'); } catch { return; }
   const now = Date.now();
-  for (const n of allNotes()) {
+  for (const n of list) {
     const r = n.reminder;
-    if (!r || r.at > now || firing.has(n.path)) continue;
-    firing.add(n.path);
+    const key = `${n.vault}\0${n.path}`;
+    if (!r || r.at > now || firing.has(key)) continue;
+    firing.add(key);
     showReminder(n);
     const at = nextAt(r.at, r.repeat, now);
-    api('POST', '/api/note/reminder', { path: n.path, reminder: at ? { ...r, at } : null })
-      .then(loadTree).catch(toast).finally(() => firing.delete(n.path));
+    api('POST', '/api/note/reminder', { vault: n.vault, path: n.path, reminder: at ? { ...r, at } : null })
+      .then(() => { if (n.vault === state.cfg.vault) return loadTree(); })
+      .catch(toast).finally(() => firing.delete(key));
   }
 }
 setInterval(checkReminders, 30e3);
 
+async function openReminder(vault, path) {
+  const sel = vault
+    ? `#alerts .alert[data-vault="${CSS.escape(vault)}"][data-path="${CSS.escape(path)}"]`
+    : `#alerts .alert[data-path="${CSS.escape(path)}"]`;
+  $(sel)?.remove();
+  if (vault && vault !== state.cfg.vault) {
+    await flush();
+    await switchVault(await api('PUT', '/api/config', { vault }), false);
+  }
+  await openNote(path);
+}
+
 function showReminder(n) {
-  const open = () => { window.focus(); openNote(n.path).catch(toast); };
+  const vault = n.vault ?? state.cfg.vault ?? '';
+  const open = () => { window.focus(); openReminder(vault, n.path).catch(toast); };
   if (window.Notification?.permission === 'granted') {
     const note = new Notification(n.title, { body: t.reminderBody });
     note.onclick = open;
   }
   // Also in the window (e.g. when notifications are off), and it stays until opened or dismissed.
-  $(`#alerts .alert[data-path="${CSS.escape(n.path)}"]`)?.remove();
-  $('#alerts').insertAdjacentHTML('beforeend', `<div class="alert" role="alert" data-path="${esc(n.path)}">
+  const folderTag = vault && vault !== state.cfg.vault ? ` · ${vault.split('/').pop()}` : '';
+  $(`#alerts .alert[data-vault="${CSS.escape(vault)}"][data-path="${CSS.escape(n.path)}"]`)?.remove();
+  $('#alerts').insertAdjacentHTML('beforeend', `<div class="alert" role="alert" data-vault="${esc(vault)}" data-path="${esc(n.path)}">
     <i class="alert-bell">${icon.bell}</i>
-    <div class="alert-text"><strong>${esc(n.title)}</strong><small>${esc(t.reminder)} · ${esc(when(Date.now()))}</small></div>
-    <button class="btn accent" data-action="alert-open" data-path="${esc(n.path)}">${esc(t.open)}</button>
+    <div class="alert-text"><strong>${esc(n.title)}</strong><small>${esc(t.reminder + folderTag)} · ${esc(when(Date.now()))}</small></div>
+    <button class="btn accent" data-action="alert-open" data-vault="${esc(vault)}" data-path="${esc(n.path)}">${esc(t.open)}</button>
     <button class="icon small" data-action="alert-close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${icon.close}</button>
   </div>`);
 }
@@ -1160,7 +1180,7 @@ const actions = {
     await loadTree();
   },
   home: async () => { await flush(); await closeNote(); },
-  'alert-open': async (el) => { el.closest('.alert').remove(); await openNote(el.dataset.path); },
+  'alert-open': (el) => openReminder(el.dataset.vault, el.dataset.path),
   'alert-close': (el) => el.closest('.alert').remove(),
   'todo-check': async (el) => {
     await api('POST', '/api/todo/check', { path: el.dataset.path, line: Number(el.dataset.line) });
@@ -1573,7 +1593,7 @@ function applyLang() {
   boardView.rerender();
 }
 
-async function switchVault(cfg) {
+async function switchVault(cfg, openLast = true) {
   state.cfg = cfg;
   await closeNote();
   state.activeFolder = '';
@@ -1592,7 +1612,7 @@ async function switchVault(cfg) {
   state.archiveOpen = false;
   await purgeArchive().catch(toast);
   await loadTree();
-  const last = cfg.lastNotes?.[cfg.vault];
+  const last = openLast && cfg.lastNotes?.[cfg.vault];
   if (last && allNotes().some((n) => n.path === last)) await openNote(last);
 }
 

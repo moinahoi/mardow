@@ -95,6 +95,19 @@ impl App {
         cfg.vault.clone().map(PathBuf::from).ok_or(Error { status: 409, msg: "no vault selected".into() })
     }
 
+    /// The given vault when it is one of the user's known vaults, otherwise the active vault.
+    fn vault_or(&self, dir: &str) -> vault::Result<PathBuf> {
+        if dir.is_empty() {
+            return self.vault();
+        }
+        let cfg = self.cfg.lock().unwrap();
+        if cfg.vaults.iter().any(|v| v == dir) {
+            Ok(PathBuf::from(dir))
+        } else {
+            Err(vault::bad("unknown notes folder"))
+        }
+    }
+
     fn save(&self, cfg: &Config) -> vault::Result<()> {
         std::fs::create_dir_all(self.config_path.parent().unwrap())?;
         Ok(std::fs::write(&self.config_path, serde_json::to_string_pretty(cfg).unwrap())?)
@@ -205,6 +218,7 @@ impl App {
 #[derive(Deserialize, Default)]
 #[serde(default, rename_all = "camelCase")]
 struct Body {
+    vault: String,
     path: String,
     content: Option<String>,
     folder: String,
@@ -388,8 +402,13 @@ async fn important_note(State(s): St, Json(b): Json<Body>) -> R {
 }
 
 async fn reminder_note(State(s): St, Json(b): Json<Body>) -> R {
-    vault::set_reminder(&s.vault()?, &b.path, b.reminder)?;
+    vault::set_reminder(&s.vault_or(&b.vault)?, &b.path, b.reminder)?;
     ok()
+}
+
+async fn all_reminders(State(s): St) -> R<Vec<vault::NoteReminder>> {
+    let vaults = s.cfg.lock().unwrap().vaults.clone();
+    Ok(Json(vaults.iter().flat_map(|v| vault::reminders(Path::new(v))).collect()))
 }
 
 async fn todos_note(State(s): St, Json(b): Json<Body>) -> R {
@@ -552,6 +571,7 @@ pub async fn serve(
         .route("/api/note/archive", post(archive_note))
         .route("/api/note/todos", post(todos_note))
         .route("/api/note/reminder", post(reminder_note))
+        .route("/api/reminders", get(all_reminders))
         .route("/api/archive/purge", post(purge_archive))
         .route("/api/note/move", post(move_note))
         .route("/api/order", post(set_order))
