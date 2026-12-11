@@ -70,6 +70,7 @@ Quelle: `Notes-AI/Mardow Changeset 2026-12-11.md`.
 | 18 | Checks: Tab-Einrückung bei Mehrfachauswahl sinnvoll für die gesamte Auswahl | ✅ | da99942 | Eigene `Tab`- und `Shift+Tab`-Logik (`src/listindent.js`) rückt zusammenhängende Geschwister-Blöcke und gemischte Tiefen in einem atomaren Undo-Schritt ein bzw. aus, behält die Auswahl für wiederholtes `Tab`/`Shift+Tab` bei und schützt bei gemischtem `Shift+Tab` oberste Checkboxen vor dem Umwandeln in Fließtext. |
 | 19 | Optik: Innenbereich optisch abrunden zur Seitenleiste | ✅ | 889225c | `#main` als abgerundete Fläche (`12px` Radius, dünner `1px`-Rahmen, `8px` Abstand auf `--side`-Hintergrund) zur Seitenleiste im Hell- und Dunkelmodus; bei ausgeblendeter Sidebar oder auf dem Willkommensbildschirm weiterhin randlos. |
 | 20 | Bug: Board-Häkchen in Inline-Boards nicht sichtbar | ✅ | 6fddeb8 | Crepes Reset (`.milkdown button { border: none; background: none; }`) überschrieb Rahmen und Hintergrund von `.card-check` in Inline-Boards; über `.milkdown .inline-board button.card-check` (und `.card-title`) behoben und im Browser-Screenshot verifiziert. |
+| 21 | Optik-Nachschliff: Innenbereich stärker abgerundet, randlos ohne Trennlinie | ✅ | 93aeceb | `#main` mit `border-radius: 18px 0 0 18px`, ohne Abstand oben/unten/rechts, ohne Rahmen und Schatten – direkter Farbübergang von `--side` zu `--bg`, im Browser-Screenshot verifiziert. |
 
 ## Abschluss-Review Runde 3
 
