@@ -9,6 +9,7 @@ import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { Plugin, PluginKey, TextSelection, AllSelection } from '@milkdown/kit/prose/state';
 import { liftListItem } from '@milkdown/kit/prose/schema-list';
 import { restoreEmptyTasks } from './tasks.js';
+import { joinAdjacentBulletLists, indentList } from './listindent.js';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '@fontsource/geist/latin-700.css'; // bundled for the sidebar's "Hello!" only
@@ -294,6 +295,15 @@ for (const type of ['keydown', 'keyup', 'blur']) window.addEventListener(type, (
 
 const emptyTasks = $remark('emptyTasks', () => () => restoreEmptyTasks);
 
+// Keep directly adjacent bullet/task lists merged so stacked checkboxes always indent cleanly.
+const mergeLists = $prose(() => new Plugin({
+  appendTransaction(trs, _, state) {
+    if (!trs.some((tr) => tr.docChanged)) return null;
+    const tr = state.tr;
+    return joinAdjacentBulletLists(tr) ? tr : null;
+  },
+}));
+
 const uncheckNewItem = $prose(() => new Plugin({
   appendTransaction(trs, old, state) {
     if (!trs.some((tr) => tr.docChanged) || state.doc.content.size <= old.doc.content.size) return;
@@ -500,11 +510,15 @@ function makeEditor(root, markdown, placeholder = t.editorPlaceholder) {
       },
     },
   });
-  c.editor.use(emptyTasks).use(dropUnusedPlusLine).use(callouts).use(arrows).use(taskList).use(uncheckNewItem).use(links);
+  c.editor.use(emptyTasks).use(mergeLists).use(dropUnusedPlusLine).use(callouts).use(arrows).use(taskList).use(uncheckNewItem).use(links);
   // Plain-text clipboard without Markdown syntax. A view prop, because those win over Milkdown's clipboard plugin.
   c.editor.config((ctx) => ctx.update(editorViewOptionsCtx, (o) => ({
     ...o,
-    handleKeyDown: (view, e) => backspaceOutdents(view, e),
+    handleKeyDown: (view, e) => {
+      if (backspaceOutdents(view, e)) return true;
+      if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) return indentList(view.state, view.dispatch);
+      return false;
+    },
     clipboardTextSerializer: (slice, view) => {
       const { $from, $to, from, to } = view.state.selection;
       if ($from.sameParent($to) && $from.parent.isTextblock) return view.state.doc.textBetween(from, to, '\n', '\n'); // within one line: just the text
